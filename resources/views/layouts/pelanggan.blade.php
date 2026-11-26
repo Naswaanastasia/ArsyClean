@@ -437,25 +437,29 @@
 
     <div class="ac-container">
 
-        @if(session('success'))
-            <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start gap-3 shadow-sm">
+           @if(session('success') && !session('show_qris_modal'))
+            <div class="ac-flash mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start gap-3 shadow-sm" data-detik="4">
                 <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">✓</div>
                 <div class="flex-1">
                     <div class="font-extrabold text-sm">Berhasil!</div>
                     <div class="text-sm mt-1">{{ session('success') }}</div>
                 </div>
+                <button type="button" onclick="acTutupFlash(this)" aria-label="Tutup pesan"
+                        class="w-8 h-8 shrink-0 rounded-full hover:bg-emerald-100 text-emerald-800 font-black">✕</button>
             </div>
         @endif
 
-        @if(session('error'))
-            <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3 shadow-sm">
-                <div class="w-7 h-7 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0">×</div>
-                <div class="flex-1">
-                    <div class="font-extrabold text-sm">Terjadi Kesalahan!</div>
-                    <div class="text-sm mt-1">{{ session('error') }}</div>
-                </div>
-            </div>
-        @endif
+       @if(session('error'))
+    <div class="ac-flash mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3 shadow-sm" data-detik="8">
+        <div class="w-7 h-7 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0">×</div>
+        <div class="flex-1">
+            <div class="font-extrabold text-sm">Terjadi Kesalahan!</div>
+            <div class="text-sm mt-1">{{ session('error') }}</div>
+        </div>
+        <button type="button" onclick="acTutupFlash(this)" aria-label="Tutup pesan"
+                class="w-8 h-8 shrink-0 rounded-full hover:bg-rose-100 text-rose-800 font-black">✕</button>
+    </div>
+@endif
 
         @if(isset($errors) && $errors->any())
             <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-300 text-rose-900 shadow-sm">
@@ -487,7 +491,19 @@
         }
     }
 
-    function acTutupMenu() {
+    function acTutupFlash(el) {
+    var kotak = el.closest('.ac-flash');
+    if (!kotak) return;
+    kotak.style.transition = 'opacity .4s ease, transform .4s ease';
+    kotak.style.opacity = '0';
+    kotak.style.transform = 'translateY(-8px)';
+    setTimeout(function () { kotak.remove(); }, 400);
+}
+
+document.querySelectorAll('.ac-flash[data-detik]').forEach(function (kotak) {
+    setTimeout(function () { acTutupFlash(kotak); }, parseInt(kotak.dataset.detik, 10) * 1000);
+});
+function acTutupMenu() {
         document.body.classList.remove('ac-open');
     }
 

@@ -1,3 +1,4 @@
+
 <?php
 
 return [
@@ -8,4 +9,10 @@ return [
         'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
     ],
 
+    'supabase' => [
+    'url' => env('SUPABASE_URL'),
+    'key' => env('SUPABASE_KEY'),
+    'secret_key' => env('SUPABASE_SECRET_ACCESS_KEY'),
+    'bucket' => env('SUPABASE_BUCKET', 'bukti-pembayaran'),
+],
 ];

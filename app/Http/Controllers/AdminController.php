@@ -143,10 +143,17 @@ class AdminController extends Controller
             if (Str::startsWith($bukti, 'http')) {
                 $buktiUrl = $bukti;
             } else {
-                $baseUrl = rtrim(env('SUPABASE_URL'), '/');
-                $baseUrl = preg_replace('/\/storage\/v1\/object\/public.*$/', '', $baseUrl);
-                $bucket = env('SUPABASE_BUCKET', 'bukti-pembayaran');
-                $buktiUrl = $baseUrl . '/storage/v1/object/public/' . $bucket . '/' . ltrim($bukti, '/');
+                $baseUrl = rtrim(config('services.supabase.url', ''), '/');
+
+$baseUrl = preg_replace(
+    '/\/storage\/v1\/object\/public.*$/',
+    '',
+    $baseUrl
+);
+
+$bucket = config('services.supabase.bucket', 'bukti-pembayaran');
+
+$buktiUrl = $baseUrl . '/storage/v1/object/public/' . $bucket . '/' . ltrim($bukti, '/');
             }
         }
 

@@ -25,7 +25,6 @@
             </p>
 
             <div class="rounded-2xl border-2 border-slate-200 bg-slate-50 p-5 mb-4 text-center">
-                <!-- QRIS Image -->
                 <div class="bg-white p-3 rounded-2xl inline-block shadow-md border border-slate-200">
                     <img src="{{ asset('assets/images/qris_arsyclean.jpg') }}"
                          alt="QRIS ArsyClean by_onest"
@@ -45,13 +44,12 @@
                 <div class="text-lg font-black text-blue-950 font-mono tracking-wider">#{{ $qrisKode }}</div>
 
                 <div class="mt-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Total Tagihan Pembayaran:</div>
-                <div class="text-3xl font-black text-slate-900 tracking-tight text-blue-600">
+                <div class="text-3xl font-black tracking-tight text-blue-600">
                     Rp {{ number_format($qrisTotal, 0, ',', '.') }}
                 </div>
                 <p class="text-xs text-slate-500 mt-1 font-medium">Pastikan nominal transfer sesuai dengan total tagihan di atas.</p>
             </div>
 
-            <!-- Upload Bukti Transfer Langsung -->
             @if($qrisId)
                 <div class="mb-5 p-4 bg-amber-50/80 border border-amber-200 rounded-2xl text-left">
                     <div class="text-xs font-black text-amber-950 uppercase tracking-wider mb-1 flex items-center gap-1.5">
@@ -78,244 +76,381 @@
             </button>
         </div>
     </div>
-@elseif (session('success') || session('error'))
-    <div id="notificationAlert" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-        <div class="w-full max-w-md rounded-3xl bg-white p-7 text-center shadow-2xl border border-slate-200">
-            <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl {{ session('success') ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-rose-100 text-rose-700 border border-rose-200' }}">
-                @if(session('success'))
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-                @else
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-                @endif
+@endif
+
+<div class="space-y-6">
+
+    {{-- ================= 1. HEADER DASHBOARD RINGKAS ================= --}}
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-xs">
+        <div>
+            <div class="flex items-center gap-2 text-xs font-bold text-blue-700 uppercase tracking-wider">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            
             </div>
-            <h3 class="text-xl font-black text-slate-900">
-                {{ session('success') ? 'Berhasil!' : 'Terjadi Kesalahan' }}
-            </h3>
-            <p class="mt-2 mb-6 text-sm text-slate-600 leading-relaxed font-medium">
-                {{ session('success') ?? session('error') }}
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1">
+                Halo, {{ $user->nama }}!
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5 font-medium">
+                @if($stats['aktif'] > 0)
+                    Saat ini ada <b class="text-slate-800">{{ $stats['aktif'] }} cucian aktif</b> yang sedang ditangani tim ArsyClean.
+                @else
+                    Semua cucian Anda sudah beres. Siap menjadwalkan pick up laundry hari ini?
+                @endif
             </p>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+            <a href="{{ route('pelanggan.layanan') }}"
+               class="px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm transition">
+                Lihat Katalog
+            </a>
             <button type="button"
-                    onclick="document.getElementById('notificationAlert').remove()"
-                    class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-md transition-all">
-                Tutup
+                    onclick="openOrderModal()"
+                    class="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#163a78] to-[#2563eb] hover:opacity-95 active:scale-95 text-white font-black text-xs sm:text-sm shadow-md shadow-blue-600/20 transition flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                <span>Pesan Laundry</span>
             </button>
         </div>
     </div>
-@endif
 
-<div class="space-y-7">
-
-    <!-- Header Sapaan & Call to Action -->
-    <div class="bg-gradient-to-r from-[#0f2a5c] via-[#163a78] to-[#0a1e42] rounded-3xl p-6 sm:p-9 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6 border border-blue-900/40">
-        <div class="space-y-2">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-white/15 text-sky-200 border border-white/20">
-                <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-                Layanan Laundry Online &amp; Antar Jemput
+    {{-- ================= 2. KARTU KPI RINGKASAN (4 KOLOM) ================= --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {{-- KPI 1: Cucian Aktif --}}
+        <a href="#pesanan-aktif" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs hover:border-blue-300 transition group">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Cucian Aktif</span>
+                <span class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                </span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight">
-                Selamat Datang, {{ $user->nama }}!
-            </h1>
-            <p class="text-sm text-blue-100 max-w-xl leading-relaxed font-medium">
-                Pesan layanan pick up laundry dengan mudah. Kurir ArsyClean siap menjemput cucian langsung ke rumah Anda, cuci bersih higienis, dan antar kembali dalam kondisi rapi wangi.
-            </p>
+            <div class="mt-3 text-3xl font-black text-slate-900">{{ $stats['aktif'] }}</div>
+            <div class="mt-1 text-xs font-semibold {{ $stats['siap_ambil_kirim'] > 0 ? 'text-emerald-600' : 'text-slate-500' }}">
+                @if($stats['siap_ambil_kirim'] > 0)
+                    {{ $stats['siap_ambil_kirim'] }} siap diambil / sedang dikirim
+                @else
+                    Pesanan dalam antrean &amp; proses
+                @endif
+            </div>
+        </a>
+
+        {{-- KPI 2: Menunggu Pembayaran --}}
+        <a href="{{ route('pelanggan.riwayat', ['status' => 'Menunggu Pembayaran']) }}" class="bg-white rounded-3xl p-5 border {{ $stats['belum_bayar_count'] > 0 ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200' }} shadow-xs hover:border-amber-400 transition group">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Tagihan Pending</span>
+                <span class="w-10 h-10 rounded-2xl {{ $stats['belum_bayar_count'] > 0 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500' }} flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </span>
+            </div>
+            <div class="mt-3 text-2xl sm:text-3xl font-black {{ $stats['belum_bayar_count'] > 0 ? 'text-amber-700' : 'text-slate-900' }}">
+                Rp {{ number_format($stats['belum_bayar_total'], 0, ',', '.') }}
+            </div>
+            <div class="mt-1 text-xs font-semibold {{ $stats['belum_bayar_count'] > 0 ? 'text-amber-700' : 'text-emerald-600' }}">
+                @if($stats['belum_bayar_count'] > 0)
+                    {{ $stats['belum_bayar_count'] }} pesanan menunggu pembayaran
+                @else
+                    Semua tagihan sudah beres
+                @endif
+            </div>
+        </a>
+
+        {{-- KPI 3: Pengeluaran Bulan Ini --}}
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Belanja Bulan Ini</span>
+                <span class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                </span>
+            </div>
+            <div class="mt-3 text-2xl sm:text-3xl font-black text-slate-900">
+                Rp {{ number_format($stats['bulan_ini_total'], 0, ',', '.') }}
+            </div>
+            <div class="mt-1 text-xs font-semibold text-slate-500">
+                Dari {{ $stats['bulan_ini_count'] }} pesanan di bulan ini
+            </div>
         </div>
 
-        <button type="button"
-                onclick="openOrderModal()"
-                class="shrink-0 bg-white hover:bg-blue-50 active:scale-95 text-blue-950 font-black text-sm px-7 py-4 rounded-2xl shadow-xl transition-all flex items-center justify-center gap-2.5">
-            <svg class="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
-            <span>Pesan Laundry Sekarang</span>
-        </button>
+        {{-- KPI 4: Pesanan Selesai --}}
+        <a href="{{ route('pelanggan.riwayat', ['status' => 'Selesai']) }}" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs hover:border-emerald-300 transition">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Pesanan Selesai</span>
+                <span class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </span>
+            </div>
+            <div class="mt-3 text-3xl font-black text-slate-900">
+                {{ $stats['selesai'] }}
+                <span class="text-sm font-bold text-slate-400">/ {{ $stats['total_pesanan'] }}</span>
+            </div>
+            <div class="mt-1 text-xs font-semibold {{ $stats['perlu_ulasan'] > 0 ? 'text-amber-600' : 'text-slate-500' }}">
+                @if($stats['perlu_ulasan'] > 0)
+                    {{ $stats['perlu_ulasan'] }} pesanan belum diberi ulasan
+                @else
+                    Total riwayat transaksi selesai
+                @endif
+            </div>
+        </a>
     </div>
 
-    <!-- Active Orders Tracking Cards -->
-    @if($activePesanans->isNotEmpty())
-        <div id="pesanan-aktif" class="scroll-mt-6 space-y-5">
-            <div class="flex items-center justify-between">
+    {{-- ================= 3. GRAFIK PENGELUARAN & AKSI CEPAT ================= --}}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {{-- Kiri (2/3): Grafik 6 Bulan Terakhir --}}
+        <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                    <h2 class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2.5">
-                        <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-black">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                        </span>
-                        Cucian Sedang Berlangsung
-                    </h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                        Status realtime proses laundry yang sedang dikerjakan secara teliti oleh tim ArsyClean.
-                    </p>
+                    <h2 class="text-base sm:text-lg font-black text-slate-900">Tren Pengeluaran Laundry</h2>
+                    <p class="text-xs text-slate-500 font-medium">Ringkasan total transaksi Anda dalam 6 bulan terakhir.</p>
                 </div>
-                <span class="px-3.5 py-1.5 rounded-full text-xs font-black bg-blue-50 text-blue-800 border border-blue-200">
-                    {{ $activePesanans->count() }} Pesanan Aktif
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100 self-start sm:self-auto">
+                    6 Bulan Terakhir
                 </span>
             </div>
 
-            @foreach($activePesanans as $ap)
-                @php
-                    $stages = $ap->daftarTahapLaundry();
-                    $currentIndex = array_search($ap->status_laundry, $stages);
-                    if ($currentIndex === false) { $currentIndex = 0; }
-                    $layananAp = $ap->layanan->first();
+            <div class="relative h-64 w-full">
+                <canvas id="spendingChart"></canvas>
+            </div>
+        </div>
 
-                    // Warna status yang berbeda dan kontras sesuai permintaan user
-                    $badgeStyle = match($ap->status_laundry) {
-                        'Menunggu Antrean' => 'bg-amber-100 text-amber-950 border-2 border-amber-300 font-bold',
-                        'Pencucian'        => 'bg-yellow-100 text-yellow-950 border-2 border-yellow-400 font-black',
-                        'Pengeringan'      => 'bg-sky-100 text-sky-950 border-2 border-sky-400 font-black',
-                        'Setrika'          => 'bg-rose-100 text-rose-950 border-2 border-rose-400 font-black',
-                        'Siap Diambil'     => 'bg-purple-100 text-purple-950 border-2 border-purple-400 font-black',
-                        'Siap Dikirim'     => 'bg-orange-100 text-orange-950 border-2 border-orange-400 font-black',
-                        'Dalam Pengiriman' => 'bg-blue-600 text-white border-2 border-blue-700 font-black',
-                        'Selesai'          => 'bg-emerald-600 text-white border-2 border-emerald-700 font-black',
-                        default            => 'bg-slate-100 text-slate-900 border-2 border-slate-300 font-bold',
-                    };
-                @endphp
-
-                <div id="card-pesanan-{{ $ap->kode_pesanan }}" class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm space-y-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-                        <div>
-                            <div class="flex items-center gap-3">
-                                <span class="font-mono text-lg font-black text-blue-950">#{{ $ap->kode_pesanan }}</span>
-                                <span class="px-3.5 py-1 rounded-full text-xs shadow-xs {{ $badgeStyle }}">
-                                    Tahap: {{ $ap->status_laundry }}
-                                </span>
-                            </div>
-                            @if($layananAp)
-                                <p class="text-sm text-slate-600 mt-1 font-medium">
-                                    {{ $layananAp->nama_layanan }} ({{ $layananAp->pivot->jumlah }} {{ $layananAp->satuan }}) &bull;
-                                    Total: <b class="text-slate-900 font-black">Rp {{ number_format($ap->total_harga, 0, ',', '.') }}</b>
-                                    &bull; Metode: <span class="font-bold text-blue-800">{{ $ap->metode_pembayaran }}</span>
-                                </p>
-                            @endif
-                        </div>
-
-                        <div class="flex items-center gap-2">
-                            <button type="button"
-                                    onclick="bukaDetailPesanan('{{ $ap->id_pesanan }}')"
-                                    class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                <span>Detail</span>
-                            </button>
-                            <a href="{{ route('pelanggan.pesanan.nota', $ap->id_pesanan) }}"
-                               target="_blank"
-                               class="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition flex items-center gap-1.5 border border-blue-200">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                                <span>Cetak Nota</span>
-                            </a>
-                        </div>
+        {{-- Kanan (1/3): Tagihan & Pesan Cepat --}}
+        <div class="space-y-5">
+            {{-- Tagihan Menunggu Pembayaran --}}
+            @if($pesananBelumBayar->isNotEmpty())
+                <div class="bg-amber-50/80 border border-amber-200 rounded-3xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-black text-amber-950">Perlu Pembayaran</h3>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-200 text-amber-950">
+                            {{ $pesananBelumBayar->count() }}
+                        </span>
                     </div>
 
-                    <!-- Visual Timeline Tracker Sesuai Kode Pesanan -->
-                    <div class="overflow-x-auto py-2">
-                        <div class="flex items-center justify-between min-w-[620px] relative">
-                            <!-- Background line -->
-                            <div class="absolute top-4 left-6 right-6 h-1 bg-slate-200 -z-0"></div>
-
-                            @foreach($stages as $idx => $stg)
-                                @php
-                                    $isPassed = $idx <= $currentIndex;
-                                    $isCurrent = $idx === $currentIndex;
-                                    $stageColor = match($stg) {
-                                        'Pencucian'        => 'bg-yellow-400 text-yellow-950',
-                                        'Pengeringan'      => 'bg-sky-400 text-white',
-                                        'Setrika'          => 'bg-rose-500 text-white',
-                                        'Siap Diambil'     => 'bg-purple-600 text-white',
-                                        'Siap Dikirim'     => 'bg-orange-500 text-white',
-                                        'Dalam Pengiriman' => 'bg-blue-700 text-white',
-                                        'Selesai'          => 'bg-emerald-600 text-white',
-                                        default            => 'bg-blue-600 text-white',
-                                    };
-                                @endphp
-                                <div class="relative z-10 flex flex-col items-center text-center flex-1">
-                                    <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-black transition-all shadow-sm
-                                        {{ $isPassed ? ($isCurrent ? $stageColor . ' ring-4 ring-blue-100 scale-110' : 'bg-slate-800 text-white') : 'bg-slate-200 text-slate-500' }}">
-                                        {{ $isPassed ? '✓' : ($idx + 1) }}
+                    <div class="space-y-2.5">
+                        @foreach($pesananBelumBayar->take(2) as $pb)
+                            <div class="bg-white rounded-2xl p-3.5 border border-amber-200 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="font-mono text-xs font-black text-blue-950">#{{ $pb->kode_pesanan }}</div>
+                                    <div class="text-xs font-bold text-slate-700 truncate">
+                                        Rp {{ number_format($pb->total_harga, 0, ',', '.') }} &bull; {{ $pb->metode_pembayaran }}
                                     </div>
-                                    <span class="text-xs mt-2 font-bold max-w-[85px] leading-tight
-                                        {{ $isCurrent ? 'text-blue-900 font-black' : ($isPassed ? 'text-slate-800' : 'text-slate-400') }}">
-                                        {{ $stg }}
-                                    </span>
                                 </div>
-                            @endforeach
-                        </div>
+                                @if($pb->metode_pembayaran === 'QRIS' && empty($pb->pembayaran?->bukti_transfer))
+                                    <button type="button"
+                                            data-kode="{{ $pb->kode_pesanan }}"
+                                            data-total="{{ (int) round($pb->total_harga) }}"
+                                            data-id="{{ $pb->id_pesanan }}"
+                                            onclick="openQrModalManual(this)"
+                                            class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black transition">
+                                        Bayar QRIS
+                                    </button>
+                                @else
+                                    <button type="button"
+                                            onclick="bukaDetailPesanan('{{ $pb->id_pesanan }}')"
+                                            class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                                        Detail
+                                    </button>
+                                @endif
+                            </div>
+                        @endforeach
                     </div>
-
-                    @if($ap->pengiriman)
-                        <div class="p-4 bg-emerald-50/90 border border-emerald-200 rounded-2xl text-xs text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <span class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"></path></svg>
-                                <span>Kurir Antar-Jemput: <b>{{ $ap->pengiriman->nama_kurir }}</b> ({{ $ap->pengiriman->no_hp_kurir }})</span>
-                            </span>
-                            <span class="font-bold bg-emerald-100 px-3 py-1 rounded-full text-emerald-900">
-                                Status: {{ $ap->pengiriman->status_pengiriman }} &bull; Resi: {{ $ap->pengiriman->no_resi }}
-                            </span>
-                        </div>
-                    @endif
                 </div>
-            @endforeach
-        </div>
-    @endif
+            @endif
 
-    <!-- Banner Katalog Layanan Pick Up -->
-    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-        <div class="flex items-center gap-4">
-            <div class="w-16 h-16 rounded-2xl bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center shrink-0">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-            </div>
-            <div>
-                <h3 class="text-lg sm:text-xl font-black text-slate-900">
-                    Layanan Pick Up &amp; Antar-Jemput Cucian
-                </h3>
-                <p class="text-sm text-slate-600 mt-1 font-medium">
-                    Kurir kami siap menjemput cucian langsung ke rumah Anda sesuai jadwal yang ditentukan.
-                </p>
+            {{-- Pesan Cepat Berdasarkan Katalog --}}
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-xs space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-black text-slate-900">Pesan Cepat</h3>
+                    <a href="{{ route('pelanggan.layanan') }}" class="text-xs font-bold text-blue-600 hover:underline">
+                        Semua Layanan &rarr;
+                    </a>
+                </div>
+                <p class="text-xs text-slate-500 font-medium">Pilih paket di bawah untuk langsung mengisi formulir penjemputan:</p>
+
+                <div class="space-y-2">
+                    @forelse($layananCepat as $lc)
+                        <button type="button"
+                                onclick="openOrderModal('{{ $lc->id_layanan }}')"
+                                class="w-full text-left p-3 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-blue-50 hover:border-blue-300 transition flex items-center justify-between gap-2 group">
+                            <div class="min-w-0">
+                                <div class="text-xs font-black text-slate-900 truncate group-hover:text-blue-800">{{ $lc->nama_layanan }}</div>
+                                <div class="text-[11px] font-semibold text-slate-500">{{ $lc->jenis_layanan }}</div>
+                            </div>
+                            <span class="shrink-0 text-xs font-black text-blue-700 bg-white px-2.5 py-1 rounded-xl border border-slate-200">
+                                Rp {{ number_format($lc->harga, 0, ',', '.') }}/{{ $lc->satuan }}
+                            </span>
+                        </button>
+                    @empty
+                        <div class="text-xs text-slate-400 py-3 text-center">Belum ada layanan tersedia.</div>
+                    @endforelse
+                </div>
             </div>
         </div>
-
-        <button type="button"
-                onclick="openOrderModal()"
-                class="shrink-0 px-6 py-3.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black text-sm rounded-2xl shadow-md transition-all flex items-center gap-2">
-            <span>Buat Pesanan Baru</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
-        </button>
     </div>
 
-    <!-- Riwayat Pesanan Saya -->
-    <div id="riwayat" class="scroll-mt-6 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+    {{-- ================= 4. TRACKING CUCIAN SEDANG BERLANGSUNG ================= --}}
+    <div id="pesanan-aktif" class="scroll-mt-6 space-y-4">
+        <div class="flex items-center justify-between">
             <div>
-                <h3 class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                <h2 class="text-lg font-black text-slate-900 flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-black">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                     </span>
-                    Riwayat Pesanan Saya
-                </h3>
-                <p class="text-sm text-slate-500 mt-1">
-                    Daftar seluruh pesanan Anda. Klik tombol detail untuk rincian lengkap, scan QRIS, atau unduh nota pembayaran.
+                    Cucian Sedang Berlangsung
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Pantau tahapan proses cucian Anda secara realtime.
                 </p>
             </div>
-            <span class="px-4 py-1.5 rounded-full text-xs font-black bg-slate-100 text-slate-700 self-start sm:self-auto border border-slate-200">
-                Total: {{ $pesanans->count() }} Pesanan
+            <span class="px-3.5 py-1.5 rounded-full text-xs font-black bg-blue-50 text-blue-800 border border-blue-200">
+                {{ $activePesanans->count() }} Pesanan Aktif
             </span>
+        </div>
+
+        @forelse($activePesanans as $ap)
+            @php
+                $stages = $ap->daftarTahapLaundry();
+                $currentIndex = array_search($ap->status_laundry, $stages);
+                if ($currentIndex === false) { $currentIndex = 0; }
+                $layananAp = $ap->layanan->first();
+
+                $badgeStyle = match($ap->status_laundry) {
+                    'Menunggu Antrean' => 'bg-amber-100 text-amber-950 border border-amber-300 font-bold',
+                    'Pencucian'        => 'bg-yellow-100 text-yellow-950 border border-yellow-400 font-black',
+                    'Pengeringan'      => 'bg-sky-100 text-sky-950 border border-sky-400 font-black',
+                    'Setrika'          => 'bg-rose-100 text-rose-950 border border-rose-400 font-black',
+                    'Siap Diambil'     => 'bg-purple-100 text-purple-950 border border-purple-400 font-black',
+                    'Siap Dikirim'     => 'bg-orange-100 text-orange-950 border border-orange-400 font-black',
+                    'Dalam Pengiriman' => 'bg-blue-600 text-white border border-blue-700 font-black',
+                    'Selesai'          => 'bg-emerald-600 text-white border border-emerald-700 font-black',
+                    default            => 'bg-slate-100 text-slate-900 border border-slate-300 font-bold',
+                };
+            @endphp
+
+            <div id="card-pesanan-{{ $ap->kode_pesanan }}" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="font-mono text-base font-black text-blue-950">#{{ $ap->kode_pesanan }}</span>
+                            <span class="px-3 py-0.5 rounded-full text-xs {{ $badgeStyle }}">
+                                Tahap: {{ $ap->status_laundry }}
+                            </span>
+                        </div>
+                        @if($layananAp)
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-medium">
+                                {{ $layananAp->nama_layanan }} ({{ $layananAp->pivot->jumlah }} {{ $layananAp->satuan }}) &bull;
+                                Total: <b class="text-slate-900 font-black">Rp {{ number_format($ap->total_harga, 0, ',', '.') }}</b>
+                                &bull; Metode: <span class="font-bold text-blue-800">{{ $ap->metode_pembayaran }}</span>
+                            </p>
+                        @endif
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button type="button"
+                                onclick="bukaDetailPesanan('{{ $ap->id_pesanan }}')"
+                                class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            <span>Detail</span>
+                        </button>
+                        <a href="{{ route('pelanggan.pesanan.nota', $ap->id_pesanan) }}"
+                           target="_blank"
+                           class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition flex items-center gap-1.5 border border-blue-200">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                            <span>Cetak Nota</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto py-1">
+                    <div class="flex items-center justify-between min-w-[580px] relative">
+                        <div class="absolute top-4 left-6 right-6 h-1 bg-slate-200 -z-0"></div>
+
+                        @foreach($stages as $idx => $stg)
+                            @php
+                                $isPassed = $idx <= $currentIndex;
+                                $isCurrent = $idx === $currentIndex;
+                                $stageColor = match($stg) {
+                                    'Pencucian'        => 'bg-yellow-400 text-yellow-950',
+                                    'Pengeringan'      => 'bg-sky-400 text-white',
+                                    'Setrika'          => 'bg-rose-500 text-white',
+                                    'Siap Diambil'     => 'bg-purple-600 text-white',
+                                    'Siap Dikirim'     => 'bg-orange-500 text-white',
+                                    'Dalam Pengiriman' => 'bg-blue-700 text-white',
+                                    'Selesai'          => 'bg-emerald-600 text-white',
+                                    default            => 'bg-blue-600 text-white',
+                                };
+                            @endphp
+                            <div class="relative z-10 flex flex-col items-center text-center flex-1">
+                                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black transition-all shadow-sm
+                                    {{ $isPassed ? ($isCurrent ? $stageColor . ' ring-4 ring-blue-100 scale-110' : 'bg-slate-800 text-white') : 'bg-slate-200 text-slate-500' }}">
+                                    {{ $isPassed ? '✓' : ($idx + 1) }}
+                                </div>
+                                <span class="text-[11px] mt-1.5 font-bold max-w-[85px] leading-tight
+                                    {{ $isCurrent ? 'text-blue-900 font-black' : ($isPassed ? 'text-slate-800' : 'text-slate-400') }}">
+                                    {{ $stg }}
+                                </span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                @if($ap->pengiriman)
+                    <div class="p-3.5 bg-emerald-50/90 border border-emerald-200 rounded-2xl text-xs text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"></path></svg>
+                            <span>Kurir Antar-Jemput: <b>{{ $ap->pengiriman->nama_kurir }}</b> ({{ $ap->pengiriman->no_hp_kurir }})</span>
+                        </span>
+                        <span class="font-bold bg-emerald-100 px-3 py-1 rounded-full text-emerald-900">
+                            Status: {{ $ap->pengiriman->status_pengiriman }} &bull; Resi: {{ $ap->pengiriman->no_resi }}
+                        </span>
+                    </div>
+                @endif
+            </div>
+        @empty
+            <div class="bg-white rounded-3xl p-8 border border-dashed border-slate-300 text-center space-y-3">
+                <div class="mx-auto w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-black text-slate-900">Tidak Ada Cucian yang Sedang Diproses</h3>
+                    <p class="text-xs text-slate-500 mt-1">Klik tombol di bawah untuk menjadwalkan penjemputan cucian baru.</p>
+                </div>
+                <button type="button" onclick="openOrderModal()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black transition">
+                    + Pesan Laundry Sekarang
+                </button>
+            </div>
+        @endforelse
+    </div>
+
+    {{-- ================= 5. AKTIVITAS PESANAN TERBARU (5 TERATAS) ================= --}}
+    <div id="riwayat" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+                <h3 class="text-base sm:text-lg font-black text-slate-900">Aktivitas Pesanan Terbaru</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Menampilkan 5 transaksi terakhir Anda.</p>
+            </div>
+            <a href="{{ route('pelanggan.riwayat') }}"
+               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition self-start sm:self-auto">
+                <span>Lihat Semua Riwayat ({{ $pesanans->count() }})</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+            </a>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
                 <thead class="bg-slate-50 text-slate-600 uppercase text-xs border-b border-slate-200 font-black">
                     <tr>
-                        <th class="p-4">Kode</th>
-                        <th class="p-4">Tanggal</th>
-                        <th class="p-4">Layanan</th>
-                        <th class="p-4">Jumlah</th>
-                        <th class="p-4">Total (Rp)</th>
-                        <th class="p-4">Status Pengerjaan</th>
-                        <th class="p-4">Pembayaran</th>
-                        <th class="p-4 text-center">Aksi</th>
+                        <th class="p-3.5">Kode</th>
+                        <th class="p-3.5">Tanggal</th>
+                        <th class="p-3.5">Layanan</th>
+                        <th class="p-3.5">Total</th>
+                        <th class="p-3.5">Status</th>
+                        <th class="p-3.5">Pembayaran</th>
+                        <th class="p-3.5 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 font-medium">
-                    @forelse($pesanans as $p)
+                    @forelse($pesanans->take(5) as $p)
                         @php
                             $statusBayar = $p->pembayaran?->status_pembayaran ?? 'Pending';
                             $layananItem = $p->layanan->first();
+                            $sudahUpload = !empty($p->pembayaran?->bukti_transfer);
 
                             $badgePengerjaan = match($p->status_laundry) {
                                 'Menunggu Antrean' => 'bg-amber-100 text-amber-950 border border-amber-300 font-bold',
@@ -330,79 +465,111 @@
                             };
                         @endphp
                         <tr class="hover:bg-slate-50/80 transition-colors">
-                            <td class="p-4 font-mono font-black text-blue-950">
-                                #{{ $p->kode_pesanan }}
-                            </td>
-                            <td class="p-4 text-xs text-slate-600 font-semibold">
+                            <td class="p-3.5 font-mono font-black text-blue-950">#{{ $p->kode_pesanan }}</td>
+                            <td class="p-3.5 text-xs text-slate-600 font-semibold">
                                 {{ $p->tanggal_pesanan ? $p->tanggal_pesanan->format('d M Y') : '-' }}
                             </td>
-                            <td class="p-4 font-bold text-slate-900">
+                            <td class="p-3.5 font-bold text-slate-900">
                                 {{ $layananItem->nama_layanan ?? 'Layanan' }}
-                            </td>
-                            <td class="p-4 text-xs text-slate-600 font-semibold">
                                 @if($layananItem)
-                                    {{ $layananItem->pivot->jumlah }} {{ $layananItem->satuan }}
-                                @else
-                                    -
+                                    <span class="block text-[11px] font-medium text-slate-500">
+                                        {{ $layananItem->pivot->jumlah }} {{ $layananItem->satuan }}
+                                    </span>
                                 @endif
                             </td>
-                            <td class="p-4 font-black text-slate-900 text-sm">
+                            <td class="p-3.5 font-black text-slate-900">
                                 Rp {{ number_format($p->total_harga, 0, ',', '.') }}
                             </td>
-                            <td class="p-4">
-                                <span class="px-3 py-1 rounded-full text-xs {{ $badgePengerjaan }}">
+                            <td class="p-3.5">
+                                <span class="px-2.5 py-1 rounded-full text-xs {{ $badgePengerjaan }}">
                                     {{ $p->status_laundry ?? $p->status_pesanan }}
                                 </span>
                             </td>
-                            <td class="p-4">
-                                <span class="px-3 py-1 rounded-full text-xs font-black
+                            <td class="p-3.5">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-black
                                     {{ $statusBayar === 'Lunas' ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : ($statusBayar === 'Pending' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-rose-100 text-rose-900 border border-rose-300') }}">
                                     {{ $statusBayar }}
                                 </span>
                             </td>
-                            <td class="p-4 text-center">
-                                <div class="flex items-center justify-center gap-1.5 flex-wrap">
-                                    <button type="button"
-                                            onclick="bukaDetailPesanan('{{ $p->id_pesanan }}')"
-                                            class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
-                                        Detail
-                                    </button>
+                          <td class="p-3.5 text-center">
+    @php
+        $bukti      = $p->pembayaran?->bukti_transfer;
+        $buktiUrl   = $bukti ? (\Illuminate\Support\Str::startsWith($bukti, 'http') ? $bukti : asset('storage/' . $bukti)) : null;
+        $dibatalkan = $p->status_pesanan === 'Dibatalkan';
+        $ditolak    = !in_array($statusBayar, ['Lunas', 'Pending']);
+    @endphp
 
-                                    <a href="{{ route('pelanggan.pesanan.nota', $p->id_pesanan) }}"
-                                       target="_blank"
-                                       class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold transition">
-                                        Nota PDF
-                                    </a>
+    <div class="flex items-center justify-center gap-1.5 flex-wrap">
+        <button type="button"
+                onclick="bukaDetailPesanan('{{ $p->id_pesanan }}')"
+                class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+            Detail
+        </button>
 
-                                    @if($p->metode_pembayaran === 'QRIS' && $statusBayar === 'Pending')
-                                        <button type="button"
-                                                data-kode="{{ $p->kode_pesanan }}"
-                                                data-total="{{ (int) round($p->total_harga) }}"
-                                                data-id="{{ $p->id_pesanan }}"
-                                                onclick="openQrModalManual(this)"
-                                                class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-black shadow-xs transition">
-                                            Scan QRIS
-                                        </button>
-                                    @elseif($p->ulasan)
-                                        <span class="text-amber-500 font-black text-xs" title="Rating: {{ $p->ulasan->rating }} Bintang">
-                                            {{ str_repeat('★', (int) $p->ulasan->rating) }}
-                                        </span>
-                                    @elseif($p->status_pesanan === 'Selesai')
-                                        <button type="button"
-                                                data-id="{{ $p->id_pesanan }}"
-                                                data-kode="{{ $p->kode_pesanan }}"
-                                                onclick="openReviewModal(this)"
-                                                class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold transition">
-                                            Ulasan
-                                        </button>
-                                    @endif
-                                </div>
-                            </td>
+        @if(!$dibatalkan)
+            <a href="{{ route('pelanggan.pesanan.nota', $p->id_pesanan) }}"
+               target="_blank"
+               class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold transition">
+                Nota
+            </a>
+        @endif
+
+        {{-- AKSI PEMBAYARAN --}}
+        @if(!$dibatalkan && $statusBayar !== 'Lunas')
+            @if($p->metode_pembayaran !== 'QRIS')
+                <span class="px-2.5 py-1 bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold">
+                    Bayar di tempat
+                </span>
+            @elseif($ditolak)
+                <button type="button"
+                        data-kode="{{ $p->kode_pesanan }}"
+                        data-total="{{ (int) round($p->total_harga) }}"
+                        data-id="{{ $p->id_pesanan }}"
+                        onclick="openQrModalManual(this)"
+                        class="px-3 py-1.5 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-xs font-black transition">
+                    Unggah Ulang
+                </button>
+            @elseif($sudahUpload)
+                <a href="{{ $buktiUrl }}" target="_blank"
+                   class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                    Lihat Bukti
+                </a>
+                <span class="px-2.5 py-1 bg-sky-100 text-sky-900 border border-sky-300 rounded-xl text-xs font-black">
+                    Menunggu verifikasi
+                </span>
+            @else
+                <button type="button"
+                        data-kode="{{ $p->kode_pesanan }}"
+                        data-total="{{ (int) round($p->total_harga) }}"
+                        data-id="{{ $p->id_pesanan }}"
+                        onclick="openQrModalManual(this)"
+                        class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-black transition">
+                    Bayar
+                </button>
+            @endif
+        @endif
+
+        {{-- ULASAN --}}
+        @if($p->ulasan)
+            <span class="text-amber-500 font-black text-xs" title="Rating: {{ $p->ulasan->rating }} Bintang">
+                {{ str_repeat('★', (int) $p->ulasan->rating) }}
+            </span>
+        @elseif($p->status_pesanan === 'Selesai')
+            <button type="button"
+                    data-id="{{ $p->id_pesanan }}"
+                    data-kode="{{ $p->kode_pesanan }}"
+                    onclick="openReviewModal(this)"
+                    class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold transition">
+                Ulasan
+            </button>
+        @endif
+    </div>
+</td>  
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="p-10 text-center text-slate-400 font-semibold">
-                                Belum ada riwayat pesanan laundry. Silakan klik tombol "Pesan Laundry Sekarang" di atas.
+                            <td colspan="7" class="p-8 text-center text-slate-400 font-semibold">
+                                Belum ada transaksi laundry.
                             </td>
                         </tr>
                     @endforelse
@@ -413,7 +580,7 @@
 
 </div>
 
-{{-- ================= MODAL PEMESANAN PICK UP LAUNDRY (DENGAN INPUT JENIS PAKAIAN & AKUMULASI) ================= --}}
+{{-- ================= MODAL PEMESANAN PICK UP LAUNDRY ================= --}}
 <div id="orderModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl max-h-[92vh] overflow-y-auto space-y-5 border border-slate-200">
         <div class="flex justify-between items-start pb-4 border-b border-slate-100">
@@ -427,7 +594,6 @@
         <form action="{{ route('pelanggan.pesanan.store') }}" method="POST" id="orderForm" class="space-y-5 text-sm">
             @csrf
 
-            <!-- 1. Pilihan Layanan (1 Layanan = 1 Kode Pesanan) -->
             <div>
                 <label class="block font-bold text-slate-800 text-sm mb-2">
                     Pilihan Paket Layanan <span class="text-red-500 font-bold">*</span>
@@ -452,7 +618,6 @@
                 </select>
             </div>
 
-            <!-- 2. Rincian Pakaian & Akumulasi Otomatis -->
             <div id="clothingEstimator" class="space-y-3 p-5 bg-slate-50 border border-slate-200 rounded-3xl">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
                     <div>
@@ -496,7 +661,6 @@
                 </div>
             </div>
 
-            <!-- Input Manual Jumlah / Satuan Jika Non-Kiloan -->
             <div id="unitSection" class="hidden space-y-2 p-5 bg-slate-50 border border-slate-200 rounded-3xl">
                 <label class="block font-bold text-sm text-slate-800">
                     Jumlah Barang (<span id="labelSatuanUnit">pcs</span>) <span class="text-red-500 font-bold">*</span>
@@ -511,7 +675,6 @@
 
             <input type="hidden" name="jumlah" id="jumlahInput" value="1">
 
-            <!-- 3. Jadwal & Waktu Penjemputan -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block font-bold text-sm text-slate-800 mb-1.5">
@@ -536,7 +699,6 @@
                 </div>
             </div>
 
-            <!-- 4. Alamat Penjemputan -->
             <div>
                 <label class="block font-bold text-sm text-slate-800 mb-1.5">
                     Alamat Lengkap Penjemputan <span class="text-red-500 font-bold">*</span>
@@ -548,7 +710,6 @@
                           class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">{{ $user->alamat }}</textarea>
             </div>
 
-            <!-- 5. Catatan Khusus Pelanggan -->
             <div>
                 <label class="block font-bold text-sm text-slate-800 mb-1.5">
                     Catatan Khusus untuk Petugas / Kurir (Opsional)
@@ -559,7 +720,6 @@
                           class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
             </div>
 
-            <!-- 6. Metode Pembayaran: QRIS Manual by_onest & Tunai (Cash) -->
             <div>
                 <label class="block font-bold text-sm text-slate-800 mb-2">
                     Metode Pembayaran <span class="text-red-500 font-bold">*</span>
@@ -582,7 +742,6 @@
                 </div>
             </div>
 
-            <!-- Ringkasan Estimasi Biaya -->
             <div id="priceSummary" class="p-5 bg-blue-50 border border-blue-200 rounded-2xl flex items-center justify-between">
                 <div>
                     <span class="text-xs text-blue-800 font-black uppercase tracking-wider block" id="summaryService">Pilihan Layanan</span>
@@ -620,7 +779,6 @@
         <div id="detailLoading" class="py-10 text-center text-slate-400 font-bold">Memuat rincian pesanan...</div>
 
         <div id="detailContent" class="hidden space-y-4 text-xs">
-            <!-- Status Badge & Tracker -->
             <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between">
                 <div>
                     <span class="text-[11px] text-slate-500 font-bold uppercase block">Tahap Pengerjaan</span>
@@ -632,31 +790,26 @@
                 </div>
             </div>
 
-            <!-- Rincian Layanan -->
             <div>
                 <h4 class="font-black text-slate-800 uppercase tracking-wider text-xs mb-2">Rincian Paket &amp; Berat:</h4>
                 <div id="detailLayananList" class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-1.5 font-semibold text-slate-800"></div>
             </div>
 
-            <!-- Catatan Pelanggan -->
             <div>
                 <h4 class="font-black text-slate-800 uppercase tracking-wider text-xs mb-1.5">Catatan Pesanan:</h4>
                 <p id="detailCatatan" class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 text-slate-700 whitespace-pre-line leading-relaxed">-</p>
             </div>
 
-            <!-- Alamat Penjemputan -->
             <div>
                 <h4 class="font-black text-slate-800 uppercase tracking-wider text-xs mb-1.5">Alamat Penjemputan:</h4>
                 <p id="detailAlamat" class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 text-slate-700 font-medium leading-relaxed">-</p>
             </div>
 
-            <!-- Info Kurir -->
             <div id="detailKurirBox" class="hidden p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-950 font-medium">
                 <div class="font-black text-xs text-emerald-900 mb-0.5">Penugasan Kurir:</div>
                 <div id="detailKurirInfo" class="text-xs"></div>
             </div>
 
-            <!-- Form Upload Bukti Transfer Manual (Jika Pending) -->
             <div id="detailUploadSection" class="hidden p-4 bg-amber-50 border border-amber-200 rounded-2xl space-y-2">
                 <div class="font-black text-amber-950 text-xs">Unggah Bukti Transfer QRIS / Bank:</div>
                 <p class="text-[11px] text-amber-800 font-medium">Foto bukti transfer/struk akan diverifikasi oleh petugas admin kasir.</p>
@@ -669,7 +822,6 @@
                 </form>
             </div>
 
-            <!-- Total & Action Buttons -->
             <div class="pt-3 flex items-center justify-between border-t border-slate-100">
                 <div>
                     <span class="text-[11px] text-slate-500 block font-bold uppercase">Total Tagihan</span>
@@ -705,7 +857,6 @@
             <div id="qrManualModalTotal" class="font-black text-blue-600 text-2xl"></div>
         </div>
 
-        <!-- Form upload bukti -->
         <div class="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl text-left">
             <div class="text-xs font-black text-amber-950 mb-1">Unggah Foto Bukti Transfer:</div>
             <form id="qrManualUploadForm" method="POST" enctype="multipart/form-data" class="space-y-2">
@@ -752,9 +903,73 @@
 </div>
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script>
-    function openOrderModal() {
+    // Grafik Pengeluaran 6 Bulan Terakhir
+    (function () {
+        const ctx = document.getElementById('spendingChart');
+        if (!ctx || typeof Chart === 'undefined') return;
+
+        const labels = @json($chartLabels);
+        const spending = @json($chartPengeluaran);
+        const orderCounts = @json($chartJumlahOrder);
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Pengeluaran (Rp)',
+                    data: spending,
+                    backgroundColor: 'rgba(37, 99, 235, 0.85)',
+                    hoverBackgroundColor: 'rgba(29, 78, 216, 1)',
+                    borderRadius: 10,
+                    maxBarThickness: 42
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                const val = context.parsed.y || 0;
+                                const count = orderCounts[context.dataIndex] || 0;
+                                return 'Rp ' + val.toLocaleString('id-ID') + ' (' + count + ' pesanan)';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#64748b', font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#f1f5f9' },
+                        ticks: {
+                            color: '#64748b',
+                            font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 },
+                            callback: function (value) {
+                                return 'Rp ' + Number(value).toLocaleString('id-ID');
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    })();
+
+    function openOrderModal(layananId = null) {
         document.getElementById('orderModal').classList.remove('hidden');
+        if (layananId) {
+            const select = document.getElementById('serviceSelect');
+            select.value = String(layananId);
+            changeService();
+        }
     }
     function closeOrderModal() {
         document.getElementById('orderModal').classList.add('hidden');
@@ -803,7 +1018,6 @@
             }
         });
 
-        // Update badge total potong
         document.getElementById('badgeTotalBaju').innerText = 'Total Pakaian: ' + totalPotong + ' Potong';
 
         let jumlahUnit = 0;
@@ -811,7 +1025,6 @@
 
         if (satuan === 'kg') {
             if (totalPotong > 0) {
-                // Minimum 1 kg, bulatkan ke 1 desimal
                 jumlahUnit = Math.max(1.0, Math.round((totalGram / 1000) * 10) / 10);
             } else {
                 jumlahUnit = 1.0;
@@ -835,7 +1048,6 @@
         hitungAkumulasiPakaian();
     }
 
-    // Modal Detail Pesanan AJAX
     async function bukaDetailPesanan(id) {
         document.getElementById('detailModal').classList.remove('hidden');
         document.getElementById('detailLoading').classList.remove('hidden');
@@ -862,7 +1074,6 @@
                 document.getElementById('detailAlamat').textContent = d.alamat_penjemputan;
                 document.getElementById('detailTotal').textContent = d.total_harga_format || ('Rp ' + Number(d.total_harga).toLocaleString('id-ID'));
 
-                // Render Layanan List
                 const list = document.getElementById('detailLayananList');
                 list.innerHTML = '';
                 if (d.layanan && d.layanan.length > 0) {
@@ -874,7 +1085,6 @@
                     });
                 }
 
-                // Kurir
                 const kurirBox = document.getElementById('detailKurirBox');
                 if (d.pengiriman) {
                     kurirBox.classList.remove('hidden');
@@ -883,16 +1093,15 @@
                     kurirBox.classList.add('hidden');
                 }
 
-                // Upload Bukti Form
                 const uploadSec = document.getElementById('detailUploadSection');
-                if (stBayar === 'Pending') {
+                const sudahKirimBukti = d.pembayaran && d.pembayaran.bukti_transfer;
+                if (stBayar === 'Pending' && !sudahKirimBukti) {
                     uploadSec.classList.remove('hidden');
                     document.getElementById('detailUploadForm').action = '{{ url("/pelanggan/pesanan") }}/' + d.id_pesanan + '/upload-bukti';
                 } else {
                     uploadSec.classList.add('hidden');
                 }
 
-                // Cetak Nota Button
                 document.getElementById('detailNotaBtn').href = '{{ url("/pelanggan/pesanan") }}/' + d.id_pesanan + '/nota';
 
                 document.getElementById('detailLoading').classList.add('hidden');
@@ -907,7 +1116,6 @@
         document.getElementById('detailModal').classList.add('hidden');
     }
 
-    // Modal QRIS Manual
     function openQrModalManual(btn) {
         document.getElementById('qrManualModalKode').textContent = '#' + btn.dataset.kode;
         document.getElementById('qrManualModalTotal').textContent = 'Rp ' + Number(btn.dataset.total).toLocaleString('id-ID');
@@ -919,7 +1127,6 @@
         document.getElementById('qrModalManual').classList.add('hidden');
     }
 
-    // Modal Ulasan
     function openReviewModal(btn) {
         document.getElementById('reviewForm').action = '{{ url("/pelanggan/ulasan") }}/' + btn.dataset.id;
         document.getElementById('reviewModal').classList.remove('hidden');

@@ -109,9 +109,20 @@
                                 </span>
                             </td>
                             <td class="py-4 px-5">
-                                <span class="px-3 py-1 rounded-full text-xs font-black {{ $isBayarLunas ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">
-                                    {{ $p->pembayaran?->status_pembayaran ?? 'Pending' }}
-                                </span>
+                                @php
+                                    $statusBayarTeks = $p->pembayaran?->status_pembayaran ?? 'Pending';
+                                    $menungguVerif   = $statusBayarTeks === 'Pending' && !empty($p->pembayaran?->bukti_transfer);
+                                @endphp
+
+                                @if($isBayarLunas)
+                                    <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300">Lunas</span>
+                                @elseif($menungguVerif)
+                                    <span class="px-3 py-1 rounded-full text-xs font-black bg-sky-100 text-sky-900 border border-sky-300">Menunggu Verifikasi</span>
+                                @elseif($statusBayarTeks === 'Pending')
+                                    <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">Pending</span>
+                                @else
+                                    <span class="px-3 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-900 border border-rose-300">{{ $statusBayarTeks }}</span>
+                                @endif
                             </td>
                             <td class="py-4 px-5 text-center">
                                 <div class="flex items-center justify-center gap-1.5 flex-wrap">
@@ -130,38 +141,45 @@
                                     </a>
 
                                  <!-- Tombol QRIS / Upload Bukti / Status Verifikasi -->
-@php
+                                @php
     $sudahUpload = !empty($p->pembayaran?->bukti_transfer);
+    $bukti       = $p->pembayaran?->bukti_transfer;
+    $buktiUrl    = $bukti ? (\Illuminate\Support\Str::startsWith($bukti, 'http') ? $bukti : asset('storage/' . $bukti)) : null;
+    $stBayarRow  = $p->pembayaran?->status_pembayaran ?? 'Pending';
+    $ditolakRow  = !in_array($stBayarRow, ['Lunas', 'Pending']);
 @endphp
 
 @if(!$isBayarLunas && $p->status_pesanan !== 'Dibatalkan')
-    @if($sudahUpload)
-        <a href="{{ asset('storage/' . $p->pembayaran->bukti_transfer) }}"
-           target="_blank"
+    @if($p->metode_pembayaran !== 'QRIS')
+        <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs">
+            Bayar di tempat
+        </span>
+    @elseif($ditolakRow)
+        <button type="button"
+                data-kode="{{ $p->kode_pesanan }}"
+                data-total="{{ (int) round($p->total_harga) }}"
+                data-id="{{ $p->id_pesanan }}"
+                onclick="openQrModalManual(this)"
+                class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-black text-xs transition-all">
+            Unggah Ulang
+        </button>
+    @elseif($sudahUpload)
+        <a href="{{ $buktiUrl }}" target="_blank"
            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all">
             Lihat Bukti
         </a>
-        <span class="px-3 py-1.5 rounded-xl bg-sky-100 text-sky-900 border border-sky-300 font-black text-xs">
-            Menunggu Verifikasi
-        </span>
-    @elseif($p->metode_pembayaran === 'QRIS')
+    @else
         <button type="button"
                 data-kode="{{ $p->kode_pesanan }}"
                 data-total="{{ (int) round($p->total_harga) }}"
                 data-id="{{ $p->id_pesanan }}"
                 onclick="openQrModalManual(this)"
                 class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs shadow-xs transition-all">
-            Scan QRIS
+            Bayar
         </button>
-    @else
-        <button type="button"
-                        onclick="openUploadBukti('{{ $p->id_pesanan }}', '{{ $p->kode_pesanan }}')"
-                        class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs transition-all">
-                    Upload Bukti
-                </button>
-            @endif
-        @endif
-                                            <!-- Beri Ulasan Jika Selesai -->
+    @endif
+@endif
+                                                            <!-- Beri Ulasan Jika Selesai -->
                                     @if($p->status_pesanan === 'Selesai' && !$p->ulasan)
                                         <button type="button"
                                                 onclick="openReviewModal('{{ $p->id_pesanan }}')"

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 
@@ -11,21 +10,38 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         body {
             font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
             font-size: 16px;
+            -webkit-font-smoothing: antialiased;
         }
 
         input, textarea {
             font-size: 16px !important;
         }
 
-        input:focus, textarea:focus {
-            border-color: #2563eb;
+        /* Kata "CLEAN" samar di belakang, sama seperti halaman utama */
+        .ghost {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: min(32vw, 380px);
+            font-weight: 800;
+            letter-spacing: -.03em;
+            color: #DCE9FB;
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+        }
+
+        a:focus-visible, button:focus-visible {
+            outline: 2px solid #0F2A5C;
+            outline-offset: 3px;
         }
 
         .modal-hidden {
@@ -47,28 +63,31 @@
                 transform: scale(1);
             }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            .modal-show { animation: none; }
+        }
     </style>
 </head>
 
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col p-4 sm:p-6 lg:p-8">
+<body class="bg-[#EEF5FF] text-[#0F2A5C] min-h-screen flex flex-col p-4 sm:p-6 lg:p-8">
 
-    <main class="flex-1 flex items-center justify-center py-4">
+    <div class="ghost" aria-hidden="true">CLEAN</div>
 
-        <div class="w-full max-w-xl bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden p-7 sm:p-10">
+    <main class="relative z-10 flex-1 flex items-center justify-center py-4">
+
+        <div class="w-full max-w-xl bg-white rounded-3xl border border-[#D3E1F5] shadow-[0_24px_60px_-24px_rgba(40,90,170,.35)] p-7 sm:p-10">
 
             <!-- HEADER -->
-            <div class="text-center mb-8">
+            <div class="mb-8">
+                <a href="{{ route('home') }}" class="text-xl font-extrabold tracking-tight">ArsyClean<sup class="text-xs font-medium ml-0.5">°</sup></a>
 
-                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold uppercase tracking-wider bg-blue-50 text-blue-700 mb-4">
-                    Pendaftaran Akun Pelanggan
-                </div>
-
-                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                    Mulai Layanan ArsyClean
+                <h1 class="mt-6 text-2xl sm:text-3xl font-extrabold tracking-tight">
+                    Daftar akun pelanggan
                 </h1>
 
-                <p class="text-base text-slate-500 mt-2 max-w-sm mx-auto">
-                    Daftar akun untuk memesan layanan laundry antar jemput dengan mudah dan cepat.
+                <p class="text-base text-[#5B6B8C] mt-2 max-w-sm">
+                    Buat akun untuk memesan laundry antar-jemput dengan mudah dan cepat.
                 </p>
             </div>
 
@@ -83,8 +102,8 @@
 
                 <!-- NAMA -->
                 <div>
-                    <label for="nama" class="block text-base font-bold text-slate-700 mb-2">
-                        Nama Lengkap <span class="text-red-500">*</span>
+                    <label for="nama" class="block text-sm font-bold mb-2">
+                        Nama lengkap <span class="text-red-500">*</span>
                     </label>
 
                     <input type="text"
@@ -96,13 +115,13 @@
                            maxlength="100"
                            autocomplete="name"
                            placeholder="Contoh: Rina Kusuma"
-                           class="w-full px-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all">
+                           class="w-full px-4 py-3.5 bg-[#F6FAFF] border border-[#D3E1F5] rounded-2xl font-medium placeholder:text-[#9AA9C4] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2F5FD0] focus:border-transparent transition">
                 </div>
 
                 <!-- EMAIL -->
                 <div>
-                    <label for="email" class="block text-base font-bold text-slate-700 mb-2">
-                        Alamat Email <span class="text-red-500">*</span>
+                    <label for="email" class="block text-sm font-bold mb-2">
+                        Alamat email <span class="text-red-500">*</span>
                     </label>
 
                     <input type="email"
@@ -113,12 +132,12 @@
                            maxlength="100"
                            autocomplete="email"
                            placeholder="rina@example.com"
-                           class="w-full px-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all">
+                           class="w-full px-4 py-3.5 bg-[#F6FAFF] border border-[#D3E1F5] rounded-2xl font-medium placeholder:text-[#9AA9C4] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2F5FD0] focus:border-transparent transition">
                 </div>
 
                 <!-- WHATSAPP -->
                 <div>
-                    <label for="no_hp" class="block text-base font-bold text-slate-700 mb-2">
+                    <label for="no_hp" class="block text-sm font-bold mb-2">
                         No. WhatsApp / HP <span class="text-red-500">*</span>
                     </label>
 
@@ -131,17 +150,17 @@
                            maxlength="15"
                            autocomplete="tel"
                            placeholder="08xxxxxxxxxx"
-                           class="w-full px-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all">
+                           class="w-full px-4 py-3.5 bg-[#F6FAFF] border border-[#D3E1F5] rounded-2xl font-medium placeholder:text-[#9AA9C4] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2F5FD0] focus:border-transparent transition">
 
-                    <p class="text-sm text-slate-400 mt-2">
+                    <p class="text-xs text-[#5B6B8C] mt-2">
                         Masukkan 10–15 digit angka tanpa spasi atau tanda baca.
                     </p>
                 </div>
 
                 <!-- ALAMAT -->
                 <div>
-                    <label for="alamat" class="block text-base font-bold text-slate-700 mb-2">
-                        Alamat Penjemputan Cucian <span class="text-red-500">*</span>
+                    <label for="alamat" class="block text-sm font-bold mb-2">
+                        Alamat penjemputan cucian <span class="text-red-500">*</span>
                     </label>
 
                     <textarea id="alamat"
@@ -152,13 +171,13 @@
                               maxlength="500"
                               autocomplete="street-address"
                               placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan..."
-                              class="w-full px-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all resize-none">{{ old('alamat') }}</textarea>
+                              class="w-full px-4 py-3.5 bg-[#F6FAFF] border border-[#D3E1F5] rounded-2xl font-medium placeholder:text-[#9AA9C4] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2F5FD0] focus:border-transparent transition resize-none">{{ old('alamat') }}</textarea>
                 </div>
 
                 <!-- PASSWORD -->
                 <div>
-                    <label for="password" class="block text-base font-bold text-slate-700 mb-2">
-                        Kata Sandi Akun <span class="text-red-500">*</span>
+                    <label for="password" class="block text-sm font-bold mb-2">
+                        Kata sandi <span class="text-red-500">*</span>
                     </label>
 
                     <input type="password"
@@ -169,29 +188,29 @@
                            maxlength="10"
                            autocomplete="new-password"
                            placeholder="Masukkan password (6–10 karakter)"
-                           class="w-full px-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all">
+                           class="w-full px-4 py-3.5 bg-[#F6FAFF] border border-[#D3E1F5] rounded-2xl font-medium placeholder:text-[#9AA9C4] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2F5FD0] focus:border-transparent transition">
 
-                    <p class="text-sm text-slate-400 mt-2">
+                    <p class="text-xs text-[#5B6B8C] mt-2">
                         Password harus terdiri dari 6–10 karakter.
                     </p>
                 </div>
 
                 <!-- TOMBOL DAFTAR -->
                 <button type="submit"
-                        class="w-full mt-3 py-4 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-base rounded-2xl shadow-lg shadow-blue-600/30 transition-all flex items-center justify-center gap-2">
-                    Daftar Sebagai Pelanggan →
+                        class="w-full mt-2 py-4 bg-[#0F2A5C] hover:bg-[#1B3F85] text-white font-bold text-base rounded-full transition">
+                    Daftar sebagai pelanggan
                 </button>
 
             </form>
 
             <!-- LOGIN LINK -->
-            <div class="mt-7 pt-5 border-t border-slate-100 text-center text-base text-slate-500">
+            <div class="mt-7 pt-5 border-t border-[#D3E1F5] text-center text-sm text-[#5B6B8C]">
 
                 Sudah memiliki akun?
 
                 <a href="{{ route('login') }}"
-                   class="font-bold text-blue-600 hover:underline ml-1">
-                    Masuk di Sini
+                   class="font-bold text-[#2F5FD0] hover:underline ml-1">
+                    Masuk di sini
                 </a>
 
             </div>
@@ -201,13 +220,13 @@
     </main>
 
     <!-- FOOTER -->
-    <footer class="w-full max-w-5xl mx-auto pt-4 text-center text-sm text-slate-400">
+    <footer class="relative z-10 w-full max-w-5xl mx-auto pt-4 text-center text-xs text-[#5B6B8C]">
         &copy; {{ date('Y') }} ArsyClean Laundry. Sistem Layanan Pengelolaan Laundry Terintegrasi.
     </footer>
 
     <!-- CUSTOM POPUP -->
     <div id="alertModal"
-         class="modal-hidden fixed inset-0 z-[9999] items-center justify-center bg-slate-900/60 p-4">
+         class="modal-hidden fixed inset-0 z-[9999] items-center justify-center bg-[#0F2A5C]/60 p-4">
 
         <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-7 text-center">
 
@@ -218,11 +237,11 @@
 
             <h2 id="alertTitle" class="text-xl font-extrabold mb-3"></h2>
 
-            <p id="alertMessage" class="text-slate-600 text-sm leading-relaxed mb-6"></p>
+            <p id="alertMessage" class="text-[#5B6B8C] text-sm leading-relaxed mb-6"></p>
 
             <button type="button"
                     id="alertButton"
-                    class="w-full py-3 rounded-xl text-white font-bold transition-all">
+                    class="w-full py-3 rounded-full text-white font-bold transition-all">
                 Mengerti
             </button>
 
@@ -261,7 +280,7 @@
                 alertTitle.className = 'text-xl font-extrabold mb-3 text-green-700';
 
                 alertButton.className =
-                    'w-full py-3 rounded-xl text-white font-bold bg-green-600 hover:bg-green-700 transition-all';
+                    'w-full py-3 rounded-full text-white font-bold bg-green-600 hover:bg-green-700 transition-all';
 
                 alertButton.textContent = 'OK';
 
@@ -276,7 +295,7 @@
                 alertTitle.className = 'text-xl font-extrabold mb-3 text-red-700';
 
                 alertButton.className =
-                    'w-full py-3 rounded-xl text-white font-bold bg-red-600 hover:bg-red-700 transition-all';
+                    'w-full py-3 rounded-full text-white font-bold bg-red-600 hover:bg-red-700 transition-all';
 
                 alertButton.textContent = 'Mengerti';
             }

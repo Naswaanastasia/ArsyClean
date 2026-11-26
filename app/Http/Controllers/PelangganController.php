@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 
 class PelangganController extends Controller
 {
-    /**
+        /**
      * Dashboard Pelanggan
      */
     public function dashboard()
@@ -43,12 +43,79 @@ class PelangganController extends Controller
 
         $activePesanan = $activePesanans->first();
 
+        // Pesanan belum dibayar (Pending)
+        $pesananBelumBayar = $pesanans->filter(function ($p) {
+            return $p->status_pesanan === 'Menunggu Pembayaran'
+                && ($p->pembayaran?->status_pembayaran ?? 'Pending') === 'Pending';
+        })->values();
+
+        // Pesanan bulan ini (tidak termasuk yang ditolak/dibatalkan)
+        $bulanIniKey = now()->format('Y-m');
+        $pesananBulanIni = $pesanans->filter(function ($p) use ($bulanIniKey) {
+            if (!$p->tanggal_pesanan || in_array($p->status_pesanan, ['Ditolak', 'Dibatalkan'])) {
+                return false;
+            }
+            return \Illuminate\Support\Carbon::parse($p->tanggal_pesanan)->format('Y-m') === $bulanIniKey;
+        });
+
+        // Ringkasan KPI Dashboard
+        $stats = [
+            'aktif'              => $activePesanans->count(),
+            'siap_ambil_kirim'   => $activePesanans->whereIn('status_laundry', ['Siap Diambil', 'Siap Dikirim', 'Dalam Pengiriman'])->count(),
+            'belum_bayar_count'  => $pesananBelumBayar->count(),
+            'belum_bayar_total'  => (int) round($pesananBelumBayar->sum('total_harga')),
+            'bulan_ini_total'    => (int) round($pesananBulanIni->sum('total_harga')),
+            'bulan_ini_count'    => $pesananBulanIni->count(),
+            'selesai'            => $pesanans->where('status_pesanan', 'Selesai')->count(),
+            'total_pesanan'      => $pesanans->count(),
+            'perlu_ulasan'       => $pesanans->filter(fn ($p) => $p->status_pesanan === 'Selesai' && !$p->ulasan)->count(),
+        ];
+
+        // Data Grafik 6 Bulan Terakhir
+        $namaBulanId = [
+            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
+            5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu',
+            9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+        ];
+
+        $chartLabels = [];
+        $chartPengeluaran = [];
+        $chartJumlahOrder = [];
+
+        for ($i = 5; $i >= 0; $i--) {
+            $bulan = now()->subMonths($i);
+            $key = $bulan->format('Y-m');
+            $chartLabels[] = $namaBulanId[(int) $bulan->format('n')] . ' ' . $bulan->format('Y');
+
+            $orderBulan = $pesanans->filter(function ($p) use ($key) {
+                if (!$p->tanggal_pesanan || in_array($p->status_pesanan, ['Ditolak', 'Dibatalkan'])) {
+                    return false;
+                }
+                return \Illuminate\Support\Carbon::parse($p->tanggal_pesanan)->format('Y-m') === $key;
+            });
+
+            $chartPengeluaran[] = (int) round($orderBulan->sum('total_harga'));
+            $chartJumlahOrder[] = $orderBulan->count();
+        }
+
+        // Layanan terakhir / cepat untuk pesan ulang
+        $layananCepat = $layanans
+            ->filter(fn ($l) => strtolower($l->jenis_layanan) !== 'koin')
+            ->take(3)
+            ->values();
+
         return view('pelanggan.dashboard', compact(
             'user',
             'layanans',
             'pesanans',
             'activePesanans',
-            'activePesanan'
+            'activePesanan',
+            'pesananBelumBayar',
+            'stats',
+            'chartLabels',
+            'chartPengeluaran',
+            'chartJumlahOrder',
+            'layananCepat'
         ));
     }
 

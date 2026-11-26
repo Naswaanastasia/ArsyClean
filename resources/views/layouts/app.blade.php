@@ -19,7 +19,9 @@
             --navy-dark: #091733;
             --navy-base: #0f2a5c;
             --navy-soft: #173b7d;
-            --primary-blue: #2563eb;
+            --primary-blue: #2f5fd0;
+            --page-bg: #eef5ff;
+            --page-line: #d3e1f5;
             --sidebar-width: 280px;
         }
 
@@ -29,10 +31,11 @@
 
         body {
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-            background: #f5f7fb;
+            background: var(--page-bg);
             color: #1e293b;
             font-size: 14px;
             line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
         }
 
         body.sidebar-open {
@@ -49,14 +52,14 @@
             min-width: var(--sidebar-width);
             height: 100vh;
             height: 100dvh;
-            background: linear-gradient(180deg, #091733 0%, #0f2a5c 100%);
+            background: #0f2a5c;
             transform: translateX(-100%);
             visibility: hidden;
             pointer-events: none;
             transition: transform .28s ease, visibility .28s ease;
             overflow-y: auto;
             overflow-x: hidden;
-            box-shadow: 12px 0 35px rgba(15, 23, 42, .16);
+            box-shadow: 12px 0 35px rgba(15, 42, 92, .22);
         }
 
         body.sidebar-open .sidebar-container {
@@ -103,15 +106,21 @@
         }
 
         .nav-item.active {
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-            color: #fff;
+            background: #eef5ff;
+            color: #0f2a5c;
             font-weight: 800;
-            box-shadow: 0 4px 15px rgba(37, 99, 235, .25);
+            box-shadow: none;
+        }
+
+        .nav-item.active:hover {
+            background: #eef5ff;
+            color: #0f2a5c;
+            transform: none;
         }
 
         button:focus-visible,
         a:focus-visible {
-            outline: 3px solid rgba(59, 130, 246, .45);
+            outline: 3px solid rgba(47, 95, 208, .45);
             outline-offset: 3px;
         }
 
@@ -164,39 +173,35 @@
             <div>
                 <!-- Brand Header -->
                 <div class="flex items-center gap-3.5 pb-6 mb-6 border-b border-white/10">
-                    <div
-                        class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-sky-400 to-blue-600 flex items-center justify-center font-black text-2xl text-white shadow-lg shadow-sky-500/25">
-                        A
-                    </div>
                     <div>
-                        <div class="font-black text-xl tracking-tight leading-tight flex items-center gap-2">
-                            <span>ArsyClean</span>
+                        <div class="font-extrabold text-xl tracking-tight leading-tight flex items-center gap-2">
+                            <span class="text-2xl">ArsyClean<sup class="text-sm font-medium ml-0.5">°</sup></span>
                         </div>
                         <span
-                            class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider
+                            class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-xs font-bold
                             {{ $role === 'owner' ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30' : 'bg-sky-400/20 text-sky-200 border border-sky-400/30' }}">
-                            {{ $role === 'owner' ? '👑 Owner Eksekutif' : '🧺 Petugas Admin' }}
+                            {{ $role === 'owner' ? 'Owner eksekutif' : 'Petugas admin' }}
                         </span>
                     </div>
                 </div>
 
                 <!-- Navigation Links -->
-                <nav class="space-y-1.5">
+                <nav class="space-y-2">
                     @if ($role === 'admin')
                         <!-- 1. Dashboard Admin -->
                         <a href="{{ route('admin.dashboard') }}"
-                            class="nav-item flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold text-slate-200 {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                            class="nav-item flex items-center justify-between px-4 py-3.5 rounded-full text-base font-semibold text-slate-200 {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                             <div class="flex items-center gap-3">
-                                <span class="text-lg">📊</span>
+                                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
                                 <span>Dashboard</span>
                             </div>
                         </a>
 
                         <!-- 2. Pesanan Masuk -->
                         <a href="{{ route('admin.pesanan_masuk') }}"
-                            class="nav-item flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold text-slate-200 {{ request()->routeIs('admin.pesanan_masuk') ? 'active' : '' }}">
+                            class="nav-item flex items-center justify-between px-4 py-3.5 rounded-full text-base font-semibold text-slate-200 {{ request()->routeIs('admin.pesanan_masuk') ? 'active' : '' }}">
                             <div class="flex items-center gap-3">
-                                <span class="text-lg">📥</span>
+                                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l2.5-7h11L20 13v5a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M4 13h4.5l1 2h5l1-2H20"/></svg>
                                 <span>Pesanan Masuk</span>
                             </div>
                             @if ($badgeMasuk > 0)
@@ -209,18 +214,18 @@
 
                         <!-- 3. Pengerjaan Laundry -->
                         <a href="{{ route('admin.pengerjaan') }}"
-                            class="nav-item flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold text-slate-200 {{ request()->routeIs('admin.pengerjaan') ? 'active' : '' }}">
+                            class="nav-item flex items-center justify-between px-4 py-3.5 rounded-full text-base font-semibold text-slate-200 {{ request()->routeIs('admin.pengerjaan') ? 'active' : '' }}">
                             <div class="flex items-center gap-3">
-                                <span class="text-lg">⚙️</span>
+                                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="13.5" r="4"/><path d="M8 6.5h.01M11 6.5h.01"/></svg>
                                 <span>Pengerjaan Laundry</span>
                             </div>
                         </a>
 
                         <!-- 4. Verifikasi Pembayaran -->
                         <a href="{{ route('admin.pembayaran') }}"
-                            class="nav-item flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold text-slate-200 {{ request()->routeIs('admin.pembayaran') ? 'active' : '' }}">
+                            class="nav-item flex items-center justify-between px-4 py-3.5 rounded-full text-base font-semibold text-slate-200 {{ request()->routeIs('admin.pembayaran') ? 'active' : '' }}">
                             <div class="flex items-center gap-3">
-                                <span class="text-lg">💳</span>
+                                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h3"/></svg>
                                 <span>Verifikasi Bayar</span>
                             </div>
                             @if ($badgePendingBayar > 0)
@@ -233,51 +238,51 @@
 
                         <!-- 5. Kurir & Pengiriman -->
                         <a href="{{ route('admin.pengiriman') }}"
-                            class="nav-item flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold text-slate-200 {{ request()->routeIs('admin.pengiriman') ? 'active' : '' }}">
+                            class="nav-item flex items-center justify-between px-4 py-3.5 rounded-full text-base font-semibold text-slate-200 {{ request()->routeIs('admin.pengiriman') ? 'active' : '' }}">
                             <div class="flex items-center gap-3">
-                                <span class="text-lg">🛵</span>
+                                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
                                 <span>Pengiriman Kurir</span>
                             </div>
                         </a>
 
                         <!-- 6. Stok Bahan Baku -->
                         <a href="{{ route('admin.stok') }}"
-                            class="nav-item flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold text-slate-200 {{ request()->routeIs('admin.stok') ? 'active' : '' }}">
+                            class="nav-item flex items-center justify-between px-4 py-3.5 rounded-full text-base font-semibold text-slate-200 {{ request()->routeIs('admin.stok') ? 'active' : '' }}">
                             <div class="flex items-center gap-3">
-                                <span class="text-lg">📦</span>
+                                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8L12 4l8.5 4v8L12 20l-8.5-4z"/><path d="M3.5 8L12 12l8.5-4M12 12v8"/></svg>
                                 <span>Stok Bahan Baku</span>
                             </div>
                         </a>
                     @elseif($role === 'owner')
                         <!-- KHUSUS ROLE OWNER (Ukuran teks & padding diperbesar) -->
                         <a href="{{ route('owner.dashboard') }}"
-                            class="nav-item flex items-center justify-between px-3.5 py-3.5 rounded-2xl text-base font-bold text-slate-200 {{ request()->routeIs('owner.dashboard') ? 'active' : '' }}">
+                            class="nav-item flex items-center justify-between px-4 py-3.5 rounded-full text-base font-semibold text-slate-200 {{ request()->routeIs('owner.dashboard') ? 'active' : '' }}">
                             <div class="flex items-center gap-3">
-                                <span class="text-xl">📈</span>
+                                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-6"/></svg>
                                 <span>Dashboard Eksekutif</span>
                             </div>
                         </a>
 
                         <a href="{{ route('owner.laporan') }}"
-                            class="nav-item flex items-center justify-between px-3.5 py-3.5 rounded-2xl text-base font-bold text-slate-200 {{ request()->routeIs('owner.laporan') ? 'active' : '' }}">
+                            class="nav-item flex items-center justify-between px-4 py-3.5 rounded-full text-base font-semibold text-slate-200 {{ request()->routeIs('owner.laporan') ? 'active' : '' }}">
                             <div class="flex items-center gap-3">
-                                <span class="text-xl">📑</span>
+                                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>
                                 <span>Laporan Keuangan</span>
                             </div>
                         </a>
 
                         <a href="{{ route('owner.admin.index') }}"
-                            class="nav-item flex items-center justify-between px-3.5 py-3.5 rounded-2xl text-base font-bold text-slate-200 {{ request()->routeIs('owner.admin.index') ? 'active' : '' }}">
+                            class="nav-item flex items-center justify-between px-4 py-3.5 rounded-full text-base font-semibold text-slate-200 {{ request()->routeIs('owner.admin.index') ? 'active' : '' }}">
                             <div class="flex items-center gap-3">
-                                <span class="text-xl">👥</span>
+                                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0111 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a4.5 4.5 0 014.5 4.8"/></svg>
                                 <span>Kelola Admin</span>
                             </div>
                         </a>
 
                         <a href="{{ route('owner.layanan') }}"
-                            class="nav-item flex items-center justify-between px-3.5 py-3.5 rounded-2xl text-base font-bold text-slate-200 {{ request()->routeIs('owner.layanan') ? 'active' : '' }}">
+                            class="nav-item flex items-center justify-between px-4 py-3.5 rounded-full text-base font-semibold text-slate-200 {{ request()->routeIs('owner.layanan') ? 'active' : '' }}">
                             <div class="flex items-center gap-3">
-                                <span class="text-xl">🧺</span>
+                                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.2"/></svg>
                                 <span>Katalog Tarif</span>
                             </div>
                         </a>
@@ -305,7 +310,7 @@
                         @csrf
                         <button type="submit"
                             onclick="return confirm('Apakah Anda yakin ingin keluar dari akun ArsyClean?')"
-                            class="py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white font-bold text-xs transition-all flex items-center gap-1.5 border border-rose-500/20">
+                            class="py-2 px-3 rounded-full bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white font-bold text-xs transition-all flex items-center gap-1.5 border border-rose-500/20">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M6 18L18 6M6 6l12 12" />
@@ -324,14 +329,14 @@
         <div class="app-content flex-1 flex flex-col min-w-0 overflow-y-auto">
             <!-- Top Navbar Header -->
             <header
-                class="sticky top-0 z-30 bg-white border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between shadow-xs">
+                class="sticky top-0 z-30 bg-[#eef5ff]/90 backdrop-blur-md border-b border-[#d3e1f5] px-4 sm:px-8 py-3.5 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <button type="button" id="sidebarToggle" onclick="toggleSidebar()"
                         aria-label="Buka atau tutup sidebar" aria-controls="mainSidebar" aria-expanded="false"
-                        class="p-2.5 rounded-xl border border-slate-200
-                        text-slate-700 bg-white
-                        hover:bg-blue-50 hover:text-blue-700
-                        hover:border-blue-200
+                        class="p-2.5 rounded-full border border-[#d3e1f5]
+                        text-[#0f2a5c] bg-white
+                        hover:bg-[#cfe0ff]
+                        hover:border-[#9dc1f7]
                         active:scale-95
                         transition-all duration-200">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -340,7 +345,7 @@
                         </svg>
                     </button>
                     <div>
-                        <h2 class="text-base sm:text-lg font-black text-slate-800">
+                        <h2 class="text-base sm:text-lg font-extrabold tracking-tight text-[#0f2a5c]">
                             @yield('page_title', 'ArsyClean Laundry')
                         </h2>
                     </div>
@@ -348,30 +353,19 @@
 
                 <!-- Bagian Kanan Header -->
                 <div class="flex items-center gap-3">
+
                     <a href="{{ route('profile') }}"
-                        class="flex items-center gap-2 px-3 py-1.5 rounded-xl hover:bg-slate-100 transition-all text-slate-700">
+                        class="flex items-center gap-2 px-3 py-1.5 rounded-full hover:bg-white transition-all text-[#0f2a5c]">
                         <div
-                            class="w-8 h-8 rounded-lg bg-blue-600 text-white font-black text-xs flex items-center justify-center">
+                            class="w-8 h-8 rounded-full bg-[#0f2a5c] text-white font-black text-xs flex items-center justify-center">
                             {{ strtoupper(mb_substr($user->nama ?? 'A', 0, 1)) }}
                         </div>
                         <div class="hidden sm:block text-left text-xs">
-                            <span class="font-extrabold text-slate-900 block leading-tight">{{ $namaSingkat }}</span>
+                            <span class="font-extrabold text-[#0f2a5c] block leading-tight">{{ $namaSingkat }}</span>
                             <span
-                                class="text-[10px] text-slate-400 font-semibold capitalize">{{ $role }}</span>
+                                class="text-xs text-[#5b6b8c] font-semibold capitalize">{{ $role }}</span>
                         </div>
                     </a>
-
-                    <!-- HANYA TAMPILKAN TOMBOL LOGOUT ATAS APABILA BUKAN OWNER -->
-                    @if ($role !== 'owner')
-                        <form action="{{ route('logout') }}" method="POST">
-                            @csrf
-                            <button type="submit" onclick="return confirm('Apakah Anda yakin ingin keluar?')"
-                                class="px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 shadow-2xs">
-                                <span>✕</span>
-                                <span class="hidden sm:inline">Logout</span>
-                            </button>
-                        </form>
-                    @endif
                 </div>
             </header>
 
@@ -398,7 +392,7 @@
 
             <!-- Footer -->
             <footer
-                class="bg-white border-t border-slate-200/80 py-4 px-6 text-center text-xs text-slate-400 font-semibold">
+                class="border-t border-[#d3e1f5] py-4 px-6 text-center text-xs text-[#5b6b8c] font-semibold">
                 &copy; {{ date('Y') }} ArsyClean Laundry System &bull; Seluruh Hak Cipta Dilindungi
             </footer>
         </div>
@@ -447,7 +441,7 @@
                 title: 'Berhasil!',
                 text: "{{ session('success') }}",
                 confirmButtonText: 'Tutup',
-                confirmButtonColor: '#3085d6'
+                confirmButtonColor: '#0f2a5c'
             });
         </script>
     @endif
