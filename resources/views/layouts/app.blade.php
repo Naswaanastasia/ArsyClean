@@ -377,7 +377,8 @@
                         <div class="flex items-center gap-2.5 font-black text-rose-900 text-sm mb-2">
                             <span
                                 class="w-7 h-7 rounded-lg bg-rose-600 text-white flex items-center justify-center text-xs font-black">⚠️</span>
-                            <span>Mohon Perbaiki Kesalahan Input Data Berikut ({{ $errors->count() }} Poin):</span>
+                        <span>Mohon periksa kembali data yang dimasukkan:</span>
+
                         </div>
                         <ul class="list-disc list-inside text-xs font-bold text-rose-800 space-y-1 pl-2">
                             @foreach ($errors->all() as $err)

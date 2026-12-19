@@ -129,21 +129,31 @@ class PelangganController extends Controller
         return view('pelanggan.layanan', compact('user', 'layanans'));
     }
 
-    /**
+       /**
      * Halaman Khusus: Riwayat Pesanan Pelanggan
      */
     public function riwayat(Request $request)
     {
         $user = Auth::user();
+
+        $totalSemuaPesanan = Pesanan::where('id_user', $user->id_user)->count();
+
         $query = Pesanan::with(['layanan', 'pembayaran', 'pengiriman', 'ulasan'])
             ->where('id_user', $user->id_user);
 
         if ($request->filled('status')) {
-            $query->where('status_pesanan', $request->status);
+            $status = $request->status;
+
+            if ($status === 'Diproses') {
+                $query->whereIn('status_pesanan', ['Diproses', 'Sedang Diproses', 'Menunggu Antrean']);
+            } else {
+                $query->where('status_pesanan', $status);
+            }
         }
 
         $pesanans = $query->orderByDesc('id_pesanan')->get();
-        return view('pelanggan.riwayat', compact('user', 'pesanans'));
+
+        return view('pelanggan.riwayat', compact('user', 'pesanans', 'totalSemuaPesanan'));
     }
 
     /**
@@ -448,7 +458,7 @@ class PelangganController extends Controller
         return view('pelanggan.cetak_nota', compact('pesanan'));
     }
 
-    /**
+       /**
      * Simpan Ulasan Layanan Laundry
      */
     public function storeUlasan(Request $request, $idPesanan)
@@ -465,12 +475,18 @@ class PelangganController extends Controller
             ->where('status_pesanan', 'Selesai')
             ->findOrFail($idPesanan);
 
+        $existing = Ulasan::where('id_pesanan', $pesanan->id_pesanan)->first();
+        $nextId = (int) (Ulasan::max('id_ulasan') ?? 0) + 1;
+        $kodeUlasan = $existing?->kode_ulasan ?? ('ULS' . str_pad($nextId, 4, '0', STR_PAD_LEFT));
+
         Ulasan::updateOrCreate(
             ['id_pesanan' => $pesanan->id_pesanan],
             [
-                'id_user'  => Auth::id(),
-                'rating'   => $request->rating,
-                'komentar' => $request->komentar,
+                'kode_ulasan'    => $kodeUlasan,
+                'id_user'        => Auth::id(),
+                'rating'         => $request->rating,
+                'komentar'       => $request->komentar,
+                'tanggal_ulasan' => $existing?->tanggal_ulasan ?? now(),
             ]
         );
 

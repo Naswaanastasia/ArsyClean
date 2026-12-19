@@ -221,7 +221,10 @@
 
                     <input type="password"
                            name="password"
-                           placeholder="Minimal 6 karakter"
+                           minlength="8"
+                           maxlength="8"
+                           pattern="^[0-9]{6}[A-Z]{2}$"
+                           placeholder="Contoh: 123456NA"
                            autocomplete="new-password"
                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200
                                   rounded-xl text-sm font-medium outline-none
@@ -229,7 +232,7 @@
                                   focus:ring-2 focus:ring-blue-100 transition">
 
                     <p class="text-[11px] text-slate-400 mt-2">
-                        Kosongkan jika tidak ingin mengubah kata sandi.
+                        Kosongkan jika tidak ingin mengubah kata sandi. Jika diisi, gunakan 6 angka + 2 huruf kapital (contoh: 123456NA).
                     </p>
                 </div>
 

@@ -109,13 +109,15 @@
         </div>
     </div>
 
-    <!-- ================= STATISTIK VISUAL: BREAKDOWN LAYANAN & PERFORMA ================= -->
+        <!-- ================= STATISTIK VISUAL: BREAKDOWN LAYANAN & PERFORMA ================= -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         @php
-            $sumLayanan = max(1, $jumlahPickup + $jumlahReguler + $jumlahKoin);
+            $dryCleanCount = $jumlahDryClean ?? ($jumlahDryclean ?? 0);
+            $sumLayanan = max(1, $jumlahPickup + $jumlahReguler + $jumlahKoin + $dryCleanCount);
             $pctPickup = round(($jumlahPickup / $sumLayanan) * 100);
             $pctReguler = round(($jumlahReguler / $sumLayanan) * 100);
             $pctKoin = round(($jumlahKoin / $sumLayanan) * 100);
+            $pctDryClean = round(($dryCleanCount / $sumLayanan) * 100);
 
             $sumStatus = max(1, $pesananSelesai + $pesananDiproses + $pesananDibatalkan);
             $pctSelesai = round(($pesananSelesai / $sumStatus) * 100);
@@ -175,6 +177,20 @@
                     </div>
                     <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
                         <div class="h-full rounded-full bg-gradient-to-r from-purple-500 to-indigo-400 transition-all duration-500" style="width: {{ $pctKoin }}%"></div>
+                    </div>
+                </div>
+
+                <!-- Dry Clean -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span class="text-slate-800 flex items-center gap-1.5 font-bold">
+                            <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+                            <span>Dry Clean</span>
+                        </span>
+                        <span class="text-slate-900 font-black">{{ $dryCleanCount }} Pesanan ({{ $pctDryClean }}%)</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+                        <div class="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-400 transition-all duration-500" style="width: {{ $pctDryClean }}%"></div>
                     </div>
                 </div>
             </div>

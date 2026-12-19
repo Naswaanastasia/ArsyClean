@@ -116,17 +116,33 @@ class AdminController extends Controller
         return view('admin.pengerjaan', compact('pesananDiproses', 'pesananSelesai'));
     }
 
-    /**
+          /**
      * Halaman Khusus: Verifikasi Pembayaran
      */
-    public function pembayaran()
+    public function pembayaran(Request $request)
     {
-        $pembayarans = Pembayaran::with(['pesanan.user', 'pesanan.layanan'])
-            ->whereHas('pesanan.layanan', fn($q) => $q->where('jenis_layanan', '!=', 'Koin'))
-            ->orderByDesc('id_pembayaran')
-            ->get();
-        return view('admin.pembayaran', compact('pembayarans'));
+        $search = trim((string) $request->input('search', ''));
+
+        $query = Pembayaran::with(['pesanan.user', 'pesanan.layanan'])
+            ->whereHas('pesanan.layanan', fn($q) => $q->where('jenis_layanan', '!=', 'Koin'));
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('kode_pembayaran', 'like', "%{$search}%")
+                    ->orWhereHas('pesanan', function ($qp) use ($search) {
+                        $qp->where('kode_pesanan', 'like', "%{$search}%")
+                            ->orWhereHas('user', function ($qu) use ($search) {
+                                $qu->where('nama', 'like', "%{$search}%");
+                            });
+                    });
+            });
+        }
+
+        $pembayarans = $query->orderByDesc('id_pembayaran')->get();
+
+        return view('admin.pembayaran', compact('pembayarans', 'search'));
     }
+
 
     /**
      * API JSON: Detail Pembayaran untuk Modal Admin
@@ -268,7 +284,7 @@ $buktiUrl = $baseUrl . '/storage/v1/object/public/' . $bucket . '/' . ltrim($buk
         );
     }
 
-    /**
+        /**
      * MEMPERBARUI STATUS LAUNDRY (Termasuk Siap Dikirim)
      */
     public function updateStatusLaundry(Request $request, $idPesanan)
@@ -291,7 +307,7 @@ $buktiUrl = $baseUrl . '/storage/v1/object/public/' . $bucket . '/' . ltrim($buk
             'status_laundry.in' => 'Pilihan status laundry tidak valid.',
         ]);
 
-        $pesanan = Pesanan::with('layanan')->findOrFail($idPesanan);
+        $pesanan = Pesanan::with(['layanan', 'pembayaran'])->findOrFail($idPesanan);
 
         if ($pesanan->status_pesanan !== 'Diproses' && $pesanan->status_pesanan !== 'Menunggu Pembayaran' && $pesanan->status_pesanan !== 'Menunggu Verifikasi') {
             return back()->with(
@@ -322,6 +338,15 @@ $buktiUrl = $baseUrl . '/storage/v1/object/public/' . $bucket . '/' . ltrim($buk
             );
         }
 
+        // Cegah perubahan tahap pencucian jika pembayaran belum Lunas
+        $statusBayar = optional($pesanan->pembayaran)->status_pembayaran;
+        if ($statusBayar !== 'Lunas') {
+            return back()->with(
+                'error',
+                "Pesanan {$pesanan->kode_pesanan} belum dapat diproses lebih lanjut karena status pembayaran masih " . ($statusBayar ?? 'Belum Lunas') . ". Silakan verifikasi/set Lunas terlebih dahulu."
+            );
+        }
+
         $pesanan->status_laundry = $statusTujuan;
         $pesanan->status_pesanan = 'Diproses';
 
@@ -337,7 +362,8 @@ $buktiUrl = $baseUrl . '/storage/v1/object/public/' . $bucket . '/' . ltrim($buk
         );
     }
 
-    /**
+
+        /**
      * VERIFIKASI PEMBAYARAN MANUAL
      */
     public function verifikasiPembayaran($idPembayaran)
@@ -362,6 +388,17 @@ $buktiUrl = $baseUrl . '/storage/v1/object/public/' . $bucket . '/' . ltrim($buk
             );
         }
 
+        // Cek bukti transfer hanya jika metode pembayaran BUKAN bayar di tempat / tunai
+        $metode = strtolower(trim($pembayaran->metode_pembayaran ?? ''));
+        $isBayarDiTempat = in_array($metode, ['tunai', 'cash', 'bayar di tempat', 'cod']);
+
+        if (!$isBayarDiTempat && empty($pembayaran->bukti_transfer)) {
+            return back()->with(
+                'error',
+                "Bukti pembayaran untuk #{$pembayaran->kode_pembayaran} ({$pembayaran->metode_pembayaran}) masih kosong (Belum diunggah). Mintalah pelanggan mengunggah bukti atau tolak pesanan jika tidak valid."
+            );
+        }
+
         DB::transaction(function () use ($pembayaran) {
             $pembayaran->status_pembayaran = 'Lunas';
             $pembayaran->verifikator = Auth::user()->nama ?? 'Admin';
@@ -379,6 +416,7 @@ $buktiUrl = $baseUrl . '/storage/v1/object/public/' . $bucket . '/' . ltrim($buk
             "Pembayaran #{$pembayaran->kode_pembayaran} berhasil diverifikasi LUNAS."
         );
     }
+
 
     /**
      * MEMPERBARUI STOK BAHAN BAKU DAN KOIN
@@ -484,7 +522,7 @@ $buktiUrl = $baseUrl . '/storage/v1/object/public/' . $bucket . '/' . ltrim($buk
             'status_pengiriman.in' => 'Pilihan status pengiriman tidak valid.',
         ]);
 
-        $pengiriman = Pengiriman::with('pesanan')->findOrFail($idPengiriman);
+       $pengiriman = Pengiriman::with('pesanan.pembayaran')->findOrFail($idPengiriman);
         $statusSekarang = $pengiriman->status_pengiriman;
         $statusTujuan = $request->status_pengiriman;
 
@@ -492,8 +530,19 @@ $buktiUrl = $baseUrl . '/storage/v1/object/public/' . $bucket . '/' . ltrim($buk
             return back()->with('error', 'Pengiriman yang sudah Terkirim tidak dapat diubah lagi.');
         }
 
+        if ($statusTujuan === 'Terkirim' && $pengiriman->pesanan) {
+            $statusBayar = optional($pengiriman->pesanan->pembayaran)->status_pembayaran;
+            if ($statusBayar !== 'Lunas') {
+                return back()->with(
+                    'error',
+                    'Pengiriman tidak dapat ditandai Terkirim/Selesai sebelum pembayaran pesanan berstatus Lunas.'
+                );
+            }
+        }
+
         $pengiriman->status_pengiriman = $statusTujuan;
         $pengiriman->save();
+
 
         if ($pengiriman->pesanan) {
             if ($statusTujuan === 'Dalam Perjalanan') {

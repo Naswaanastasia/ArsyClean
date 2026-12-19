@@ -184,14 +184,15 @@
                            id="password"
                            name="password"
                            required
-                           minlength="6"
-                           maxlength="10"
+                           minlength="8"
+                           maxlength="8"
+                           pattern="^[0-9]{6}[A-Z]{2}$"
                            autocomplete="new-password"
-                           placeholder="Masukkan password (6–10 karakter)"
+                           placeholder="Contoh: 123456NA"
                            class="w-full px-4 py-3.5 bg-[#F6FAFF] border border-[#D3E1F5] rounded-2xl font-medium placeholder:text-[#9AA9C4] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2F5FD0] focus:border-transparent transition">
 
                     <p class="text-xs text-[#5B6B8C] mt-2">
-                        Password harus terdiri dari 6–10 karakter.
+                        Password harus terdiri dari 6 angka diikuti 2 huruf kapital. Contoh: 123456NA.
                     </p>
                 </div>
 
@@ -410,10 +411,10 @@
                 return tampilkanPopup('Password wajib diisi!', password);
             }
 
-            if (passwordValue.length < 6 || passwordValue.length > 10) {
+            if (!/^[0-9]{6}[A-Z]{2}$/.test(passwordValue)) {
                 e.preventDefault();
                 return tampilkanPopup(
-                    'Password harus terdiri dari minimal 6 dan maksimal 10 karakter!',
+                    'Password harus terdiri dari 6 angka diikuti 2 huruf kapital. Contoh: 123456NA.',
                     password
                 );
             }

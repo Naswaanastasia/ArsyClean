@@ -24,19 +24,23 @@
             <span>Pesan Laundry Baru</span>
         </a>
     </div>
-
     <!-- Filter Tab Status -->
     <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
         @php
             $currentStatus = request('status', '');
+            $jumlahSemua = $totalSemuaPesanan ?? $pesanans->count();
         @endphp
         <a href="{{ route('pelanggan.riwayat') }}"
            class="px-4 py-2.5 rounded-xl text-xs font-black shrink-0 transition-all {{ $currentStatus === '' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200' }}">
-            Semua ({{ $pesanans->count() }})
+            Semua ({{ $jumlahSemua }})
         </a>
         <a href="{{ route('pelanggan.riwayat', ['status' => 'Menunggu Pembayaran']) }}"
            class="px-4 py-2.5 rounded-xl text-xs font-black shrink-0 transition-all {{ $currentStatus === 'Menunggu Pembayaran' ? 'bg-amber-600 text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200' }}">
             Menunggu Pembayaran
+        </a>
+        <a href="{{ route('pelanggan.riwayat', ['status' => 'Menunggu Verifikasi']) }}"
+           class="px-4 py-2.5 rounded-xl text-xs font-black shrink-0 transition-all {{ $currentStatus === 'Menunggu Verifikasi' ? 'bg-sky-700 text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200' }}">
+            Menunggu Verifikasi
         </a>
         <a href="{{ route('pelanggan.riwayat', ['status' => 'Diproses']) }}"
            class="px-4 py-2.5 rounded-xl text-xs font-black shrink-0 transition-all {{ $currentStatus === 'Diproses' ? 'bg-blue-700 text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200' }}">
@@ -51,6 +55,8 @@
             Dibatalkan
         </a>
     </div>
+
+    
 
     <!-- Tabel Daftar Pesanan -->
     <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">

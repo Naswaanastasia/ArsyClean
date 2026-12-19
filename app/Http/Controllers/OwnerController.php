@@ -39,6 +39,10 @@ class OwnerController extends Controller
         $jumlahKoin = Pesanan::whereHas('layanan', function ($query) {
             $query->where('jenis_layanan', 'Koin');
         })->count();
+             $jumlahDryClean = Pesanan::whereHas('layanan', function ($query) {
+         $query->whereIn('jenis_layanan', ['Dry Clean', 'Dryclean']);
+     })->count();
+
 
         $pesananSelesai = Pesanan::where('status_pesanan', 'Selesai')->count();
         $pesananDiproses = Pesanan::where('status_pesanan', 'Diproses')->count();
@@ -50,9 +54,10 @@ class OwnerController extends Controller
 
         $layanans = Layanan::all();
 
-        return view('owner.dashboard', compact(
+       return view('owner.dashboard', compact(
             'totalOmzet', 'totalPesanan', 'totalTransaksi', 'totalPelanggan',
             'totalAdmin', 'jumlahPickup', 'jumlahReguler', 'jumlahKoin',
+            'jumlahDryClean',
             'pesananSelesai', 'pesananDiproses', 'pesananDibatalkan',
             'pembayarans', 'layanans'
         ));

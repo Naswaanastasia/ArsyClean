@@ -25,6 +25,66 @@
         </div>
     </div>
 
+    {{-- Pesan Sukses / Error --}}
+    @if(session('success'))
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-bold">
+            <ul class="list-disc list-inside space-y-1">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    {{-- Form Tambah Layanan Baru --}}
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-6">
+        <h2 class="text-base font-black text-slate-800 mb-4">Tambah Layanan & Tarif Baru</h2>
+        <form action="{{ route('owner.layanan.store') }}" method="POST"
+              class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            @csrf
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Layanan</label>
+                <input type="text" name="nama_layanan" value="{{ old('nama_layanan') }}" required
+                       placeholder="Contoh: Dry Clean Jas"
+                       class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-slate-50">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+                <select name="jenis_layanan"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-slate-50">
+                    <option value="Reguler">Reguler</option>
+                    <option value="Koin">Koin</option>
+                    <option value="Antar Jemput">Antar Jemput</option>
+                    <option value="Dry Clean">Dry Clean</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Satuan</label>
+                <input type="text" name="satuan" value="{{ old('satuan', 'Kg') }}"
+                       placeholder="Kg / Pcs / Set"
+                       class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-slate-50">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tarif (Rp)</label>
+                <input type="number" name="harga" value="{{ old('harga') }}" min="0" step="500" required
+                       placeholder="15000"
+                       class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-black text-slate-900 bg-slate-50">
+            </div>
+            <div>
+                <button type="submit"
+                        class="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-black text-xs rounded-xl transition-all">
+                    + Tambah Layanan
+                </button>
+            </div>
+        </form>
+    </div>
+
     <!-- Tabel Pengaturan Layanan & Tarif -->
     <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="overflow-x-auto">

@@ -119,19 +119,7 @@
                     </div>
                 </div>
 
-                <!-- Remember Me -->
-                <div class="flex items-center justify-between text-sm">
-                    <label class="flex items-center gap-2.5 text-[#5B6B8C] cursor-pointer">
-                        <input type="checkbox"
-                               name="remember"
-                               class="w-4 h-4 rounded text-[#2F5FD0] focus:ring-[#2F5FD0] border-[#D3E1F5]">
-
-                        <span class="font-medium text-xs sm:text-sm">
-                            Ingat saya di perangkat ini
-                        </span>
-                    </label>
-                </div>
-
+            
                 <!-- Login Button -->
                 <button type="submit"
                         class="w-full py-4 bg-[#0F2A5C] hover:bg-[#1B3F85] text-white font-bold text-base rounded-full transition">
@@ -149,36 +137,7 @@
                 </a>
             </div>
 
-            <!-- Quick Demo Testing Credentials -->
-            <div class="mt-6 pt-4 border-t border-[#D3E1F5] text-xs">
-
-                <span class="text-[11px] font-semibold text-[#5B6B8C] block mb-2 text-center">
-                    Akses cepat pengujian role
-                </span>
-
-                <div class="grid grid-cols-3 gap-2">
-
-                    <button type="button"
-                            onclick="isiAkun('pelanggan@gmail.com', 'password123')"
-                            class="p-2.5 rounded-full border border-[#D3E1F5] bg-[#F6FAFF] hover:bg-[#CFE0FF] text-center font-bold text-xs transition">
-                        Pelanggan
-                    </button>
-
-                    <button type="button"
-                            onclick="isiAkun('admin@gmail.com', 'admin123')"
-                            class="p-2.5 rounded-full border border-[#D3E1F5] bg-[#F6FAFF] hover:bg-[#CFE0FF] text-center font-bold text-xs transition">
-                        Admin
-                    </button>
-
-                    <button type="button"
-                            onclick="isiAkun('owner@gmail.com', 'owner123')"
-                            class="p-2.5 rounded-full border border-[#D3E1F5] bg-[#F6FAFF] hover:bg-[#CFE0FF] text-center font-bold text-xs transition">
-                        Owner
-                    </button>
-
-                </div>
-            </div>
-
+            
         </div>
     </main>
 
