@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         cacheDirectory=".phpunit.cache">
+
+    <testsuites>
+        <testsuite name="Pengujian Pilih Kurir dan Ringkasan Ulasan">
+            <directory>tests/Unit/ArsyClean/Kurir</directory>
+            <directory>tests/Unit/ArsyClean/Ulasan</directory>
+        </testsuite>
+    </testsuites>
+
+    <source>
+        <include>
+            <file>app/Services/ArsyClean/PenugasanKurirService.php</file>
+            <file>app/Services/ArsyClean/UlasanService.php</file>
+        </include>
+    </source>
+
+</phpunit>
