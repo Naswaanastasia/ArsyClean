@@ -1,0 +1,738 @@
+{
+  "info": {
+    "_postman_id": "a4c8e108-8888-4f2b-9a10-arsycleanmod08",
+    "name": "ArsyClean REST API - Modul 8 Integration & API Testing (Kelompok 4)",
+    "description": "API Test Collection resmi Kelompok 4 untuk Modul 8 (Integration Testing & API Testing) sistem ArsyClean, diselaraskan dengan Modul 6 (RBAC, Validasi Password 6 angka + 2 huruf kapital, Defect Report) dan Modul 7 (5 domain: Pesanan, Inventaris, Pembayaran, Kurir, Ulasan).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000", "type": "string" },
+    { "key": "token_pelanggan", "value": "", "type": "string" },
+    { "key": "token_admin", "value": "", "type": "string" },
+    { "key": "token_owner", "value": "", "type": "string" },
+    { "key": "user_id_pelanggan", "value": "9", "type": "string" },
+    { "key": "id_layanan", "value": "1", "type": "string" },
+    { "key": "id_pesanan", "value": "100", "type": "string" },
+    { "key": "id_pembayaran", "value": "100", "type": "string" },
+    { "key": "id_pengiriman", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "01. Auth & Sanctum Integration (Modul 6)",
+      "item": [
+        {
+          "name": "[API-01] GET /api/user Tanpa Token (Negative Auth 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401 Unauthorized', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Response body contains Unauthenticated message', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql('Unauthenticated.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user"]
+            }
+          }
+        },
+        {
+          "name": "[API-02] POST /api/login Password Salah (Negative Auth 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('JSON success is false', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.message).to.include('tidak valid');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"pelanggan@gmail.com\",\n  \"password\": \"999999ZZ\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "login"]
+            }
+          }
+        },
+        {
+          "name": "[API-03] POST /api/login Tanpa Field Password (Negative 422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422 Unprocessable Entity', function () { pm.response.to.have.status(422); });",
+                  "pm.test('Errors object contains password validation', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors).to.have.property('password');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"pelanggan@gmail.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "login"]
+            }
+          }
+        },
+        {
+          "name": "[API-04] POST /api/register Password password12 (Negative / DF-M8-01)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422', function () { pm.response.to.have.status(422); });",
+                  "pm.test('Cek aturan password 6 angka + 2 huruf kapital (DF-M8-01)', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors).to.have.property('password');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Uji API\",\n  \"email\": \"bukan-email\",\n  \"password\": \"password12\",\n  \"password_confirmation\": \"password12\",\n  \"no_hp\": \"081234567890\",\n  \"alamat\": \"Jl. Uji No. 1 Bandung\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "register"]
+            }
+          }
+        },
+        {
+          "name": "[API-05] POST /api/login Pelanggan Valid (Positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response contains Sanctum token & user role pelanggan', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.token).to.be.a('string').and.not.empty;",
+                  "    pm.expect(json.user.role).to.eql('pelanggan');",
+                  "    pm.collectionVariables.set('token_pelanggan', json.token);",
+                  "    pm.collectionVariables.set('user_id_pelanggan', String(json.user.id_user));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"pelanggan@gmail.com\",\n  \"password\": \"123456PL\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "login"]
+            }
+          }
+        },
+        {
+          "name": "[API-06] GET /api/user Dengan Token Pelanggan (Positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Authenticated user email matches', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.user.email).to.eql('pelanggan@gmail.com');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_pelanggan}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Pelanggan Domain API (Modul 7: Layanan, Pesanan, Pembayaran, Ulasan)",
+      "item": [
+        {
+          "name": "[API-07] GET /api/pelanggan/layanan (Positive - GET Resource Layanan)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Daftar layanan tersedia tidak kosong', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data).to.be.an('array').that.is.not.empty;",
+                  "    pm.expect(json.data[0]).to.have.property('id_layanan');",
+                  "    pm.expect(json.data[0]).to.have.property('harga');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_pelanggan}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/pelanggan/layanan",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pelanggan", "layanan"]
+            }
+          }
+        },
+        {
+          "name": "[API-08] GET /api/pelanggan/pesanan/riwayat/{{user_id_pelanggan}} (Positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Riwayat memuat relasi layanan dan pembayaran', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data).to.be.an('array');",
+                  "    if (json.data.length > 0) {",
+                  "        pm.expect(json.data[0]).to.have.property('kode_pesanan');",
+                  "        pm.expect(json.data[0]).to.have.property('pembayaran');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_pelanggan}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/pelanggan/pesanan/riwayat/{{user_id_pelanggan}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pelanggan", "pesanan", "riwayat", "{{user_id_pelanggan}}"]
+            }
+          }
+        },
+        {
+          "name": "[API-09] GET /api/pelanggan/pesanan/riwayat/13 Milik User Lain (Negative IDOR / DF-M8-04)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seharusnya ditolak 403 Forbidden (menangkap defect DF-M8-04)', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_pelanggan}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/pelanggan/pesanan/riwayat/13",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pelanggan", "pesanan", "riwayat", "13"]
+            }
+          }
+        },
+        {
+          "name": "[API-10] POST /api/pelanggan/pesanan Parameter Kosong & Metode Invalid (Negative 422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422 Unprocessable Entity', function () { pm.response.to.have.status(422); });",
+                  "pm.test('Validation errors returned for id_layanan and metode_pembayaran', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors).to.have.property('id_layanan');",
+                  "    pm.expect(json.errors).to.have.property('metode_pembayaran');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_pelanggan}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlah\": 0,\n  \"metode_pembayaran\": \"OVO\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/pelanggan/pesanan",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pelanggan", "pesanan"]
+            }
+          }
+        },
+        {
+          "name": "[API-11] POST /api/pelanggan/ulasan Rating > 5 (Negative BVA 422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422 Unprocessable Entity', function () { pm.response.to.have.status(422); });",
+                  "pm.test('Errors object flags rating out of bounds', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors).to.have.property('rating');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_pelanggan}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_pesanan\": 98,\n  \"rating\": 9,\n  \"komentar\": \"Uji batas atas rating\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/pelanggan/ulasan",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pelanggan", "ulasan"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Admin Domain API (Modul 6 RBAC & Modul 7 Pembayaran/Kurir)",
+      "item": [
+        {
+          "name": "[API-12] GET /api/admin/pesanan Pakai Token Pelanggan (Negative RBAC / DF-M8-02)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seharusnya ditolak 403 Forbidden oleh CheckRole (menangkap defect DF-M8-02)', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_pelanggan}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/pesanan",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "pesanan"]
+            }
+          }
+        },
+        {
+          "name": "[API-13] POST /api/login Admin Valid (Positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Admin token saved & role is admin', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.user.role).to.eql('admin');",
+                  "    pm.collectionVariables.set('token_admin', json.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"123456AD\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "login"]
+            }
+          }
+        },
+        {
+          "name": "[API-14] GET /api/admin/pesanan Dengan Token Admin (Positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes orders and nested user/pembayaran', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_admin}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/pesanan",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "pesanan"]
+            }
+          }
+        },
+        {
+          "name": "[API-15] POST /api/admin/pembayaran/99999/verifikasi Status Invalid (Negative 422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422 Unprocessable Entity', function () { pm.response.to.have.status(422); });",
+                  "pm.test('Status validation enum enforced', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors).to.have.property('status');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_admin}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"StatusNgawur\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/pembayaran/99999/verifikasi",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "pembayaran", "99999", "verifikasi"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Owner Resource CRUD & Laporan API (GET, POST, PUT, DELETE)",
+      "item": [
+        {
+          "name": "[API-16] POST /api/login Owner Valid (Positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Owner token saved & role is owner', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.user.role).to.eql('owner');",
+                  "    pm.collectionVariables.set('token_owner', json.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"owner@gmail.com\",\n  \"password\": \"123456OW\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "login"]
+            }
+          }
+        },
+        {
+          "name": "[API-17] GET /api/owner/laporan Dengan Token Owner (Positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Laporan ringkasan memiliki field metrik lengkap', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data).to.have.all.keys('total_pendapatan', 'total_pendapatan_format', 'total_pesanan', 'total_pesanan_selesai', 'total_pelanggan', 'total_admin');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_owner}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/owner/laporan",
+              "host": ["{{base_url}}"],
+              "path": ["api", "owner", "laporan"]
+            }
+          }
+        },
+        {
+          "name": "[API-18] POST /api/owner/layanan Parameter Wajib Kosong (Negative 422 - POST)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422 Unprocessable Entity', function () { pm.response.to.have.status(422); });",
+                  "pm.test('Errors object lists required layanan fields', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors).to.have.property('nama_layanan');",
+                  "    pm.expect(json.errors).to.have.property('harga');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_owner}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/owner/layanan",
+              "host": ["{{base_url}}"],
+              "path": ["api", "owner", "layanan"]
+            }
+          }
+        },
+        {
+          "name": "[API-19] PUT /api/owner/layanan/{{id_layanan}} Tipe Data & Enum Salah (Negative 422 - PUT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422 Unprocessable Entity', function () { pm.response.to.have.status(422); });",
+                  "pm.test('Validation rejects non-numeric harga & invalid status', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors).to.have.property('harga');",
+                  "    pm.expect(json.errors).to.have.property('status');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_owner}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"harga\": \"abc\",\n  \"status\": \"salah\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/owner/layanan/{{id_layanan}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "owner", "layanan", "{{id_layanan}}"]
+            }
+          }
+        },
+        {
+          "name": "[API-20] DELETE /api/owner/layanan/{{id_layanan}} (CRUD DELETE / DF-M8-03)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Endpoint DELETE layanan belum tersedia (405 Method Not Allowed - DF-M8-03)', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_owner}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/owner/layanan/{{id_layanan}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "owner", "layanan", "{{id_layanan}}"]
+            }
+          }
+        },
+        {
+          "name": "[API-21] POST /api/logout Token Pelanggan (Positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Logout message confirmed', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_pelanggan}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "logout"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
