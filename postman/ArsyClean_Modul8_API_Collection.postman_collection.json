@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a4c8e108-8888-4f2b-9a10-arsycleanmod08",
     "name": "ArsyClean REST API - Modul 8 Integration & API Testing (Kelompok 4)",
-    "description": "API Test Collection resmi Kelompok 4 untuk Modul 8 (Integration Testing & API Testing) sistem ArsyClean, diselaraskan dengan Modul 6 (RBAC, Validasi Password 6 angka + 2 huruf kapital, Defect Report) dan Modul 7 (5 domain: Pesanan, Inventaris, Pembayaran, Kurir, Ulasan).",
+    "description": "API Test Collection resmi Kelompok 4 untuk Modul 8 (Integration Testing & API Testing) sistem ArsyClean setelah perbaikan seluruh defect API (100% Pass), selaras dengan Modul 6 dan Modul 7.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -12,9 +12,7 @@
     { "key": "token_owner", "value": "", "type": "string" },
     { "key": "user_id_pelanggan", "value": "9", "type": "string" },
     { "key": "id_layanan", "value": "1", "type": "string" },
-    { "key": "id_pesanan", "value": "100", "type": "string" },
-    { "key": "id_pembayaran", "value": "100", "type": "string" },
-    { "key": "id_pengiriman", "value": "1", "type": "string" }
+    { "key": "created_layanan_id", "value": "", "type": "string" }
   ],
   "item": [
     {
@@ -121,7 +119,7 @@
           }
         },
         {
-          "name": "[API-04] POST /api/register Password password12 (Negative / DF-M8-01)",
+          "name": "[API-04] POST /api/register Password password12 Ditolak Rule Modul 6 (Negative 422)",
           "event": [
             {
               "listen": "test",
@@ -129,7 +127,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status code is 422', function () { pm.response.to.have.status(422); });",
-                  "pm.test('Cek aturan password 6 angka + 2 huruf kapital (DF-M8-01)', function () {",
+                  "pm.test('Password ditolak oleh aturan 6 angka + 2 huruf kapital', function () {",
                   "    const json = pm.response.json();",
                   "    pm.expect(json.errors).to.have.property('password');",
                   "});"
@@ -297,14 +295,14 @@
           }
         },
         {
-          "name": "[API-09] GET /api/pelanggan/pesanan/riwayat/13 Milik User Lain (Negative IDOR / DF-M8-04)",
+          "name": "[API-09] GET /api/pelanggan/pesanan/riwayat/13 Milik User Lain (Negative IDOR 403)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Seharusnya ditolak 403 Forbidden (menangkap defect DF-M8-04)', function () {",
+                  "pm.test('Ditolak 403 Forbidden karena bukan milik user yang login', function () {",
                   "    pm.response.to.have.status(403);",
                   "});"
                 ]
@@ -401,14 +399,14 @@
       "name": "03. Admin Domain API (Modul 6 RBAC & Modul 7 Pembayaran/Kurir)",
       "item": [
         {
-          "name": "[API-12] GET /api/admin/pesanan Pakai Token Pelanggan (Negative RBAC / DF-M8-02)",
+          "name": "[API-12] GET /api/admin/pesanan Pakai Token Pelanggan (Negative RBAC 403)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Seharusnya ditolak 403 Forbidden oleh CheckRole (menangkap defect DF-M8-02)', function () {",
+                  "pm.test('Ditolak 403 Forbidden oleh middleware CheckRole', function () {",
                   "    pm.response.to.have.status(403);",
                   "});"
                 ]
@@ -639,6 +637,43 @@
           }
         },
         {
+          "name": "[API-18B] POST /api/owner/layanan Tambah Layanan Uji Sementara (Positive 201 - POST)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Layanan sementara berhasil dibuat dan ID disimpan', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data).to.have.property('id_layanan');",
+                  "    pm.collectionVariables.set('created_layanan_id', String(json.data.id_layanan));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_owner}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_layanan\": \"Layanan Uji API Modul 8\",\n  \"jenis_layanan\": \"Reguler\",\n  \"harga\": 10000,\n  \"satuan\": \"Kg\",\n  \"durasi\": \"2 Hari\",\n  \"status\": \"tidak_tersedia\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/owner/layanan",
+              "host": ["{{base_url}}"],
+              "path": ["api", "owner", "layanan"]
+            }
+          }
+        },
+        {
           "name": "[API-19] PUT /api/owner/layanan/{{id_layanan}} Tipe Data & Enum Salah (Negative 422 - PUT)",
           "event": [
             {
@@ -675,15 +710,55 @@
           }
         },
         {
-          "name": "[API-20] DELETE /api/owner/layanan/{{id_layanan}} (CRUD DELETE / DF-M8-03)",
+          "name": "[API-19B] PUT /api/owner/layanan/{{created_layanan_id}} Update Layanan Uji (Positive 200 - PUT)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Endpoint DELETE layanan belum tersedia (405 Method Not Allowed - DF-M8-03)', function () {",
-                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Tarif layanan berhasil diperbarui', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(Number(json.data.harga)).to.eql(12500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_owner}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"harga\": 12500,\n  \"status\": \"tidak_tersedia\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/owner/layanan/{{created_layanan_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "owner", "layanan", "{{created_layanan_id}}"]
+            }
+          }
+        },
+        {
+          "name": "[API-20] DELETE /api/owner/layanan/{{created_layanan_id}} Hapus Layanan Uji (Positive 200 - DELETE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Endpoint DELETE layanan berhasil (200 OK)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response confirms layanan deleted', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
                   "});"
                 ]
               }
@@ -696,9 +771,9 @@
               { "key": "Authorization", "value": "Bearer {{token_owner}}" }
             ],
             "url": {
-              "raw": "{{base_url}}/api/owner/layanan/{{id_layanan}}",
+              "raw": "{{base_url}}/api/owner/layanan/{{created_layanan_id}}",
               "host": ["{{base_url}}"],
-              "path": ["api", "owner", "layanan", "{{id_layanan}}"]
+              "path": ["api", "owner", "layanan", "{{created_layanan_id}}"]
             }
           }
         },
