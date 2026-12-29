@@ -202,6 +202,44 @@
         </div>
     </section>
 
+    <!-- Ulasan Pelanggan -->
+    <section id="ulasan" class="py-16 sm:py-24 bg-[#F7FAFF] border-t border-[#D3E1F5]">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Ulasan pelanggan</h2>
+            <p class="mt-3 text-[#5B6B8C]">Penilaian nyata dari pelanggan setelah menggunakan layanan ArsyClean.</p>
+
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @forelse($ulasans ?? collect() as $ulasan)
+                    @php
+                        $namaPelanggan = $ulasan->pesanan?->user?->nama ?? 'Pelanggan ArsyClean';
+                        $rating = max(1, min(5, (int) ($ulasan->rating ?? 5)));
+                    @endphp
+                    <div class="rounded-3xl bg-white border border-[#D3E1F5] p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="text-amber-400 text-base tracking-wide" aria-label="Rating {{ $rating }} dari 5">
+                                    {{ str_repeat('★', $rating) }}<span class="text-[#D3E1F5]">{{ str_repeat('★', 5 - $rating) }}</span>
+                                </div>
+                                <span class="text-xs font-bold text-[#5B6B8C]">{{ $rating }}/5</span>
+                            </div>
+                            <p class="mt-4 text-sm text-[#0F2A5C] leading-relaxed">
+                                &ldquo;{{ $ulasan->komentar }}&rdquo;
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-[#EEF5FF] flex items-center justify-between text-xs text-[#5B6B8C]">
+                            <span class="font-bold text-[#0F2A5C]">{{ $namaPelanggan }}</span>
+                            <span>{{ $ulasan->tanggal_ulasan ? \Carbon\Carbon::parse($ulasan->tanggal_ulasan)->format('d M Y') : '' }}</span>
+                        </div>
+                    </div>
+                @empty
+                    <div class="col-span-full py-10 text-center text-[#5B6B8C]">
+                        Belum ada ulasan pelanggan saat ini.
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </section>
+
     <!-- Footer -->
     <footer id="kontak" class="bg-[#0F2A5C] text-[#D3E1F5] py-14">
         <div class="max-w-7xl mx-auto px-5 sm:px-8">

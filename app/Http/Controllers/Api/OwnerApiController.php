@@ -131,4 +131,27 @@ class OwnerApiController extends Controller
             'data'    => $layanan
         ], 200);
     }
+
+    /**
+     * 4. Hapus Layanan
+     */
+    public function destroyLayanan($id)
+    {
+        $layanan = Layanan::findOrFail($id);
+
+        if ($layanan->pesanan()->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Layanan tidak dapat dihapus karena masih terkait dengan data pesanan.',
+            ], 409);
+        }
+
+        $namaLayanan = $layanan->nama_layanan;
+        $layanan->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => "Layanan {$namaLayanan} berhasil dihapus.",
+        ], 200);
+    }
 }

@@ -156,7 +156,18 @@ class OwnerController extends Controller
             'email'    => 'required|string|email|max:100|unique:users,email',
             'no_hp'    => 'required|numeric|digits_between:10,15',
             'alamat'   => 'required|string|max:255',
-            'password' => 'required|string|min:6',
+            'password' => ['required', 'string', 'regex:/^[0-9]{6}[A-Z]{2}$/'],
+        ], [
+            'nama.required'          => 'Nama lengkap admin wajib diisi.',
+            'email.required'         => 'Alamat email wajib diisi.',
+            'email.email'            => 'Format email tidak valid.',
+            'email.unique'           => 'Email sudah terdaftar. Silakan gunakan email lain.',
+            'no_hp.required'         => 'Nomor WhatsApp wajib diisi.',
+            'no_hp.numeric'          => 'Nomor WhatsApp harus berupa angka.',
+            'no_hp.digits_between'   => 'Nomor WhatsApp harus terdiri dari 10 hingga 15 digit.',
+            'alamat.required'        => 'Alamat domisili staf wajib diisi.',
+            'password.required'      => 'Kata sandi awal wajib diisi.',
+            'password.regex'         => 'Password harus terdiri dari 6 angka diikuti 2 huruf kapital. Contoh: 123456NA.',
         ]);
 
         $nextId = (int) (User::max('id_user') ?? 0) + 1;

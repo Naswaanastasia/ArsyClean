@@ -9,6 +9,12 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthApiController extends Controller
 {
+    // ATURAN FORMAT PASSWORD (selaras dengan RoleAuthController Web)
+    private const PASSWORD_RULE = 'regex:/^[0-9]{6}[A-Z]{2}$/';
+
+    private const PASSWORD_MESSAGE =
+        'Password harus terdiri dari 6 angka diikuti 2 huruf kapital. Contoh: 123456NA.';
+
     /**
      * API Registrasi Akun Pelanggan
      */
@@ -17,7 +23,7 @@ class AuthApiController extends Controller
         $validated = $request->validate([
             'nama'                  => 'required|string|max:100',
             'email'                 => 'required|email|max:100|unique:users,email',
-            'password'              => 'required|string|min:6|confirmed',
+            'password'              => ['required', 'string', self::PASSWORD_RULE, 'confirmed'],
             'no_hp'                 => 'required|numeric|digits_between:10,15',
             'alamat'                => 'required|string|max:500',
         ], [
@@ -26,7 +32,7 @@ class AuthApiController extends Controller
             'email.email'           => 'Format email tidak valid.',
             'email.unique'          => 'Alamat email ini sudah terdaftar.',
             'password.required'     => 'Kata sandi wajib diisi.',
-            'password.min'          => 'Kata sandi minimal 6 karakter.',
+            'password.regex'        => self::PASSWORD_MESSAGE,
             'password.confirmed'    => 'Konfirmasi kata sandi tidak cocok.',
             'no_hp.required'        => 'Nomor WhatsApp wajib diisi.',
             'no_hp.numeric'         => 'Nomor WhatsApp harus berupa angka numerik.',
@@ -65,12 +71,12 @@ class AuthApiController extends Controller
     {
         $validated = $request->validate([
             'email'    => 'required|email',
-            'password' => 'required|string|min:6',
+            'password' => ['required', 'string', self::PASSWORD_RULE],
         ], [
             'email.required'    => 'Alamat email wajib diisi.',
             'email.email'       => 'Format email tidak valid.',
             'password.required' => 'Kata sandi wajib diisi.',
-            'password.min'      => 'Kata sandi minimal 6 karakter.',
+            'password.regex'    => self::PASSWORD_MESSAGE,
         ]);
 
         $user = User::where('email', strtolower(trim($validated['email'])))->first();

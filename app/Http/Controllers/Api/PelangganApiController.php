@@ -120,8 +120,16 @@ class PelangganApiController extends Controller
     /**
      * 3. Ambil Riwayat Pesanan Pelanggan (Read)
      */
-    public function getRiwayatPesanan($userId)
+    public function getRiwayatPesanan(Request $request, $userId)
     {
+        $authUser = $request->user();
+        if (!$authUser || (int) $authUser->id_user !== (int) $userId) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak: Anda tidak memiliki izin melihat riwayat pengguna lain.',
+            ], 403);
+        }
+
         $pesanan = Pesanan::with(['layanan', 'pembayaran', 'pengiriman', 'ulasan'])
             ->where('id_user', $userId)
             ->orderByDesc('id_pesanan')
@@ -154,6 +162,13 @@ class PelangganApiController extends Controller
 
         $pesanan = Pesanan::with('pembayaran')->findOrFail($validated['id_pesanan']);
 
+        if ((int) $pesanan->id_user !== (int) $request->user()->id_user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak: Pesanan ini bukan milik Anda.',
+            ], 403);
+        }
+
         $path = $request->file('bukti_transfer')->store('bukti_transfer', 'public');
 
         if ($pesanan->pembayaran) {
@@ -183,15 +198,23 @@ class PelangganApiController extends Controller
         $validated = $request->validate([
             'id_pesanan' => 'required|integer|exists:pesanan,id_pesanan',
             'rating'     => 'required|integer|min:1|max:5',
-            'komentar'   => 'nullable|string|max:1000',
+            'komentar'   => 'required|string|max:1000',
         ], [
             'id_pesanan.required' => 'ID pesanan wajib diisi.',
             'rating.required'     => 'Rating bintang wajib dipilih (1 sampai 5).',
             'rating.min'          => 'Rating bintang minimal 1.',
             'rating.max'          => 'Rating bintang maksimal 5.',
+            'komentar.required'   => 'Komentar ulasan wajib diisi.',
         ]);
 
         $pesanan = Pesanan::findOrFail($validated['id_pesanan']);
+
+        if ((int) $pesanan->id_user !== (int) $request->user()->id_user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak: Pesanan ini bukan milik Anda.',
+            ], 403);
+        }
 
         if ($pesanan->status_pesanan !== 'Selesai' && $pesanan->status_laundry !== 'Selesai') {
             return response()->json([
@@ -208,7 +231,7 @@ class PelangganApiController extends Controller
         }
 
         $nextId = (int) (Ulasan::max('id_ulasan') ?? 0) + 1;
-        $kodeUlasan = 'UL' . str_pad($nextId, 3, '0', STR_PAD_LEFT);
+        $kodeUlasan = 'ULS' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
 
         $ulasan = Ulasan::create([
             'kode_ulasan'    => $kodeUlasan,

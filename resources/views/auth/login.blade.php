@@ -153,18 +153,12 @@
             pass.type = pass.type === 'password' ? 'text' : 'password';
         }
 
-        function isiAkun(email, pass) {
-            document.getElementById('email').value = email;
-            document.getElementById('password').value = pass;
-        }
-
         document.getElementById('loginForm').addEventListener('submit', function (e) {
             const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
 
             const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
-            const jumlahAngka = (password.match(/[0-9]/g) || []).length;
-            const jumlahKapital = (password.match(/[A-Z]/g) || []).length;
+            const passwordValid = /^[0-9]{6}[A-Z]{2}$/.test(password);
 
             let pesan = '';
 
@@ -174,8 +168,8 @@
                 pesan = 'Format email belum lengkap, contoh: nama@gmail.com';
             } else if (password === '') {
                 pesan = 'Kata sandi wajib diisi.';
-            } else if (jumlahAngka < 6 || jumlahKapital < 2) {
-                pesan = 'Kata sandi harus berisi minimal 6 angka dan 2 huruf besar.';
+            } else if (!passwordValid) {
+                pesan = 'Password harus terdiri dari 6 angka diikuti 2 huruf kapital. Contoh: 123456NA.';
             }
 
             if (pesan !== '') {

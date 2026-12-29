@@ -25,23 +25,6 @@
         </div>
     </div>
 
-    {{-- Pesan Sukses / Error --}}
-    @if(session('success'))
-        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-bold">
-            <ul class="list-disc list-inside space-y-1">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     {{-- Form Tambah Layanan Baru --}}
     <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-6">
         <h2 class="text-base font-black text-slate-800 mb-4">Tambah Layanan & Tarif Baru</h2>

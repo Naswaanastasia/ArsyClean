@@ -127,12 +127,16 @@ class AdminController extends Controller
             ->whereHas('pesanan.layanan', fn($q) => $q->where('jenis_layanan', '!=', 'Koin'));
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('kode_pembayaran', 'like', "%{$search}%")
-                    ->orWhereHas('pesanan', function ($qp) use ($search) {
-                        $qp->where('kode_pesanan', 'like', "%{$search}%")
-                            ->orWhereHas('user', function ($qu) use ($search) {
-                                $qu->where('nama', 'like', "%{$search}%");
+            $cleanSearch = ltrim($search, '#');
+            $pattern = '%' . mb_strtolower($cleanSearch) . '%';
+
+            $query->where(function ($q) use ($pattern) {
+                $q->whereRaw('LOWER(kode_pembayaran) LIKE ?', [$pattern])
+                    ->orWhereHas('pesanan', function ($qp) use ($pattern) {
+                        $qp->whereRaw('LOWER(kode_pesanan) LIKE ?', [$pattern])
+                            ->orWhereHas('user', function ($qu) use ($pattern) {
+                                $qu->whereRaw('LOWER(nama) LIKE ?', [$pattern])
+                                    ->orWhereRaw('LOWER(no_hp) LIKE ?', [$pattern]);
                             });
                     });
             });

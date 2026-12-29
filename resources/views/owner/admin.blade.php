@@ -5,22 +5,6 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- Notifikasi -->
-    @if(session('success'))
-        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold flex items-center gap-3 shadow-xs">
-            <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm font-bold flex items-center gap-3 shadow-xs">
-            <svg class="w-5 h-5 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-            <span>{{ session('error') }}</span>
-        </div>
-    @endif
-
-
     <!-- Header Panel -->
     <div class="bg-gradient-to-r from-[#0f2a5c] via-[#163a78] to-[#0a1e42] rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-5 border border-blue-900/40">
         <div>
@@ -106,8 +90,13 @@
                     <input type="password"
                            name="password"
                            required
-                           placeholder="Minimal 6 karakter"
+                           minlength="8"
+                           maxlength="8"
+                           pattern="^[0-9]{6}[A-Z]{2}$"
+                           autocomplete="new-password"
+                           placeholder="Contoh: 123456NA"
                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                    <p class="text-[11px] text-slate-400 mt-1">Gunakan 6 angka + 2 huruf kapital (contoh: 123456NA).</p>
                 </div>
 
                 <!-- Alamat Domisili -->

@@ -32,7 +32,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // --- API ROLE PELANGGAN ---
-    Route::prefix('pelanggan')->group(function () {
+    Route::middleware('role:pelanggan')->prefix('pelanggan')->group(function () {
         Route::get('/layanan', [PelangganApiController::class, 'getLayanan']);
         Route::post('/pesanan', [PelangganApiController::class, 'createPesanan']);
         Route::get('/pesanan/riwayat/{userId}', [PelangganApiController::class, 'getRiwayatPesanan']);
@@ -41,7 +41,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // --- API ROLE ADMIN ---
-    Route::prefix('admin')->group(function () {
+    Route::middleware('role:admin')->prefix('admin')->group(function () {
         Route::get('/pesanan', [AdminApiController::class, 'getSemuaPesanan']);
         Route::post('/pesanan/{id}/status', [AdminApiController::class, 'updateStatusPesanan']);
         Route::post('/pembayaran/{id}/verifikasi', [AdminApiController::class, 'verifikasiPembayaran']);
@@ -49,10 +49,11 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // --- API ROLE OWNER ---
-    Route::prefix('owner')->group(function () {
+    Route::middleware('role:owner')->prefix('owner')->group(function () {
         Route::get('/laporan', [OwnerApiController::class, 'getLaporanRingkasan']);
         Route::post('/layanan', [OwnerApiController::class, 'simpanLayanan']);
         Route::put('/layanan/{id}', [OwnerApiController::class, 'updateLayanan']);
+        Route::delete('/layanan/{id}', [OwnerApiController::class, 'destroyLayanan']);
     });
 
     // Logout

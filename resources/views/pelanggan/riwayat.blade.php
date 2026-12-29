@@ -121,13 +121,13 @@
                                 @endphp
 
                                 @if($isBayarLunas)
-                                    <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300">Lunas</span>
+                                    <span class="inline-block whitespace-nowrap px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300">Lunas</span>
                                 @elseif($menungguVerif)
-                                    <span class="px-3 py-1 rounded-full text-xs font-black bg-sky-100 text-sky-900 border border-sky-300">Menunggu Verifikasi</span>
+                                    <span class="inline-block whitespace-nowrap px-3 py-1 rounded-full text-xs font-black bg-sky-100 text-sky-900 border border-sky-300">Menunggu Verifikasi</span>
                                 @elseif($statusBayarTeks === 'Pending')
-                                    <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">Pending</span>
+                                    <span class="inline-block whitespace-nowrap px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">Pending</span>
                                 @else
-                                    <span class="px-3 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-900 border border-rose-300">{{ $statusBayarTeks }}</span>
+                                    <span class="inline-block whitespace-nowrap px-3 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-900 border border-rose-300">{{ $statusBayarTeks }}</span>
                                 @endif
                             </td>
                             <td class="py-4 px-5 text-center">
