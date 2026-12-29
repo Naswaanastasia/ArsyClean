@@ -1,5 +1,8 @@
 <?php
 
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PHP_SELF'] = '/index.php';
+
 $tmpDirs = [
     '/tmp/storage/framework/sessions',
     '/tmp/storage/framework/views',
