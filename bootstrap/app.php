@@ -43,14 +43,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // Cegah Safari iOS / browser HP menyimpan form CSRF lama di cache (BFCache).
-        $middleware->appendToGroup('web', function (Request $request, \Closure $next) {
-            $response = $next($request);
-            if ($request->isMethod('GET') && str_contains((string) $response->headers->get('Content-Type', ''), 'text/html')) {
-                $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
-                $response->headers->set('Pragma', 'no-cache');
-            }
-            return $response;
-        });
+        $middleware->appendToGroup('web', [
+            \App\Http\Middleware\PreventBackHistory::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->respond(function (Response $response, \Throwable $e, Request $request) {
