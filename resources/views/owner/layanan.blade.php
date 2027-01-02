@@ -110,20 +110,32 @@
                                 </span>
                             </td>
                             <td class="py-4 px-5 text-center">
-                                <form action="{{ route('owner.layanan.update', $layanan->id_layanan) }}" method="POST"
-                                      class="inline-flex items-center gap-2">
-                                    @csrf
-                                    <input type="number" name="harga" value="{{ (int)$layanan->harga }}" min="1000" step="500" required
-                                           class="w-28 px-3 py-2 rounded-xl border border-slate-200 font-black text-slate-900 text-xs bg-slate-50 text-right">
-                                    <select name="status" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-slate-50">
-                                        <option value="tersedia" {{ $layanan->status === 'tersedia' ? 'selected' : '' }}>Tersedia</option>
-                                        <option value="tidak_tersedia" {{ $layanan->status === 'tidak_tersedia' ? 'selected' : '' }}>Nonaktif</option>
-                                    </select>
-                                    <button type="submit"
-                                            class="px-4 py-2 bg-slate-900 hover:bg-black active:scale-95 text-white font-black text-xs rounded-xl transition-all">
-                                        Simpan
-                                    </button>
-                                </form>
+                                <div class="inline-flex items-center gap-2">
+                                    <form action="{{ route('owner.layanan.update', $layanan->id_layanan) }}" method="POST"
+                                          class="inline-flex items-center gap-2">
+                                        @csrf
+                                        <input type="number" name="harga" value="{{ (int)$layanan->harga }}" min="1000" step="500" required
+                                               class="w-28 px-3 py-2 rounded-xl border border-slate-200 font-black text-slate-900 text-xs bg-slate-50 text-right">
+                                        <select name="status" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-slate-50">
+                                            <option value="tersedia" {{ $layanan->status === 'tersedia' ? 'selected' : '' }}>Tersedia</option>
+                                            <option value="tidak_tersedia" {{ $layanan->status === 'tidak_tersedia' ? 'selected' : '' }}>Nonaktif</option>
+                                        </select>
+                                        <button type="submit"
+                                                class="px-4 py-2 bg-slate-900 hover:bg-black active:scale-95 text-white font-black text-xs rounded-xl transition-all">
+                                            Simpan
+                                        </button>
+                                    </form>
+
+                                    <form action="{{ route('owner.layanan.destroy', $layanan->id_layanan) }}" method="POST"
+                                          onsubmit="return confirm('Yakin ingin menghapus layanan {{ $layanan->nama_layanan }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                                class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-black text-xs rounded-xl transition-all">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @endforeach

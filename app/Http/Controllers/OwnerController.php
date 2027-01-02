@@ -135,7 +135,12 @@ class OwnerController extends Controller
         $layanan = Layanan::where('id_layanan', $idLayanan)->first() 
                     ?? Layanan::where('id', $idLayanan)->first()
                     ?? Layanan::findOrFail($idLayanan);
-                    
+
+        if ($layanan->pesanan()->exists()) {
+            return redirect()->route('owner.layanan')
+                ->with('error', "Layanan ({$layanan->nama_layanan}) tidak dapat dihapus karena masih dipakai pada riwayat pesanan. Silakan ubah statusnya menjadi Nonaktif.");
+        }
+
         $namaLayanan = $layanan->nama_layanan;
         $layanan->delete();
 

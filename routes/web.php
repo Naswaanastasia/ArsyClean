@@ -209,6 +209,12 @@ Route::middleware(['auth', CheckRole::class . ':owner'])
         Route::post('/layanan/{idLayanan}', [OwnerController::class, 'updateLayanan'])
             ->name('layanan.update');
 
+        Route::delete('/layanan/{idLayanan}', [OwnerController::class, 'destroyLayanan'])
+            ->name('layanan.destroy');
+                
+        Route::delete('/layanan/{idLayanan}', [OwnerController::class, 'destroyLayanan'])
+            ->name('layanan.destroy');
+
         Route::get('/cetak-laporan', [OwnerController::class, 'cetakLaporanPdf'])
             ->name('cetak.laporan');
     });
