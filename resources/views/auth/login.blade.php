@@ -148,6 +148,12 @@
 
      <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+
         function togglePasswordVisibility() {
             const pass = document.getElementById('password');
             pass.type = pass.type === 'password' ? 'text' : 'password';
